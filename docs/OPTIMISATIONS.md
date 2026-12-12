@@ -169,3 +169,18 @@ Job `6b1d5e6783f78225c4a17a3f`, log `results/sdpa_backend_log.txt`, script `benc
 | `sdpa_backend=cudnn`, mask kept | unavailable: no available kernel | — |
 
 `sdpa_backend=flash` and `elide_uniform_attn_mask` alone give identical output, as expected, since both run flash without a mask. cuDNN does not run at head_dim 256 on this build.
+
+## FP8 linears (RTX PRO 6000, bf16 vs FP8, 1024², 12 steps, CFG-free)
+
+Flag `fp8_linear` (default off). Rowwise dynamic W8A8 via `torch._scaled_mm` for QKV, O and SwiGLU linears. AdaLN, norms, patch projections, final layers and `llm_cond_proj` stay bf16. Written by Codex, branch `opt/fp8-linear`.
+
+| Prompt | Seed | Max diff | Mean diff | PSNR (dB) |
+|---|---:|---:|---:|---:|
+| fox | 0 | 175 | 3.65 | 28.3 |
+| fox | 1 | 195 | 9.77 | 23.3 |
+| market | 0 | 225 | 11.92 | 20.6 |
+| market | 1 | 210 | 15.47 | 18.7 |
+| poster | 0 | 226 | 8.30 | 19.3 |
+| poster | 1 | 216 | 7.77 | 20.5 |
+
+Median time: 4.705 s baseline, 4.765 s FP8, so 0.987×. FP8 is slower and changes the output more than W1 or W4, so it stays off.
