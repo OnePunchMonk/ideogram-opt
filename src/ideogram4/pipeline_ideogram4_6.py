@@ -891,6 +891,7 @@ class Ideogram4_6Pipeline:
     llm_features_param_dtype: bool = True,
     precomputed_timesteps: bool = True,
     inference_mode_call: bool = True,
+    sdpa_backend: str | bool = False,
   ) -> list[Image.Image]:
     """Generate images for the given prompts.
 
@@ -925,6 +926,13 @@ class Ideogram4_6Pipeline:
     - ``inference_mode_call``: run under ``torch.inference_mode()`` (instead of
       ``torch.no_grad()``) and stack the tapped hidden states with a single
       ``stack(dim=-1).reshape``.
+
+    ``sdpa_backend`` selects the scaled-dot-product-attention kernel: ``False`` or
+    ``"auto"`` (the default) keeps the current automatic dispatch; ``"cudnn"`` forces
+    ``SDPBackend.CUDNN_ATTENTION`` and ``"flash"`` forces ``SDPBackend.FLASH_ATTENTION``
+    via ``torch.nn.attention.sdpa_kernel``. ``"flash"`` cannot run with a non-None
+    ``attn_mask``, so combine it with ``elide_uniform_attn_mask`` on a uniform
+    single-sample batch.
     """
     context = torch.inference_mode() if inference_mode_call else torch.no_grad()
     with context:
@@ -1039,6 +1047,7 @@ class Ideogram4_6Pipeline:
           cos=cos,
           sin=sin,
           elide_uniform_attn_mask=elide_uniform_attn_mask,
+          sdpa_backend=sdpa_backend,
         )
         v = out[:, cond_len:]
         z = z + v * delta

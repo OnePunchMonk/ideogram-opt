@@ -13,6 +13,7 @@ from typing import Optional
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
+from torch.nn.attention import SDPBackend, sdpa_kernel
 
 from ideogram4.constants import (
   INPUT_IMAGE_LATENT_INDICATOR,
@@ -118,6 +119,26 @@ class Ideogram4_6RMSNorm(nn.Module):
     return F.rms_norm(x, self.weight.shape, self.weight, self.eps)
 
 
+def _resolve_sdpa_backends(
+  sdpa_backend: "str | bool",
+) -> Optional[list[SDPBackend]]:
+  """Map the ``sdpa_backend`` flag to an allow-list of SDPA backends.
+
+  ``False``/``None``/``"auto"`` returns None, meaning no ``sdpa_kernel``
+  restriction: PyTorch dispatches exactly as before. ``"cudnn"`` and
+  ``"flash"`` force ``SDPBackend.CUDNN_ATTENTION`` / ``SDPBackend.FLASH_ATTENTION``.
+  """
+  if sdpa_backend is False or sdpa_backend is None or sdpa_backend == "auto":
+    return None
+  if sdpa_backend == "cudnn":
+    return [SDPBackend.CUDNN_ATTENTION]
+  if sdpa_backend == "flash":
+    return [SDPBackend.FLASH_ATTENTION]
+  raise ValueError(
+    f"sdpa_backend must be False, 'auto', 'cudnn' or 'flash', got {sdpa_backend!r}"
+  )
+
+
 class Ideogram4_6Attention(nn.Module):
   def __init__(self, hidden_size: int, num_heads: int, eps: float = 1e-5) -> None:
     super().__init__()
@@ -139,6 +160,7 @@ class Ideogram4_6Attention(nn.Module):
     sin: torch.Tensor,
     *,
     elide_uniform_attn_mask: bool = True,
+    sdpa_backends: Optional[list[SDPBackend]] = None,
   ) -> torch.Tensor:
     batch_size, seq_len, _ = x.shape
 
@@ -165,7 +187,13 @@ class Ideogram4_6Attention(nn.Module):
     else:
       attn_mask = (segment_ids.unsqueeze(2) == segment_ids.unsqueeze(1)).unsqueeze(1)
 
-    out = F.scaled_dot_product_attention(q, k, v, attn_mask=attn_mask)
+    # sdpa_backends is None on the default path: no context manager is entered
+    # and SDPA dispatches exactly as before.
+    if sdpa_backends is None:
+      out = F.scaled_dot_product_attention(q, k, v, attn_mask=attn_mask)
+    else:
+      with sdpa_kernel(sdpa_backends):
+        out = F.scaled_dot_product_attention(q, k, v, attn_mask=attn_mask)
     out = out.transpose(1, 2).reshape(batch_size, seq_len, self.hidden_size)
     return self.o(out)
 
@@ -210,6 +238,7 @@ class Ideogram4_6TransformerBlock(nn.Module):
     adaln_input: torch.Tensor,
     *,
     elide_uniform_attn_mask: bool = True,
+    sdpa_backends: Optional[list[SDPBackend]] = None,
   ) -> torch.Tensor:
     mod = self.adaln_modulation(adaln_input)
     scale_msa, gate_msa, scale_mlp, gate_mlp = mod.chunk(4, dim=-1)
@@ -224,6 +253,7 @@ class Ideogram4_6TransformerBlock(nn.Module):
       cos=cos,
       sin=sin,
       elide_uniform_attn_mask=elide_uniform_attn_mask,
+      sdpa_backends=sdpa_backends,
     )
     x = x + gate_msa * self.attention_norm2(attn_out)
     x = x + gate_mlp * self.ffn_norm2(self.feed_forward(self.ffn_norm1(x) * scale_mlp))
@@ -344,6 +374,7 @@ class Ideogram4_6Transformer(nn.Module):
     cos: Optional[torch.Tensor] = None,
     sin: Optional[torch.Tensor] = None,
     elide_uniform_attn_mask: bool = True,
+    sdpa_backend: "str | bool" = False,
   ) -> torch.Tensor:
     """Velocity prediction.
 
@@ -366,6 +397,11 @@ class Ideogram4_6Transformer(nn.Module):
       elide_uniform_attn_mask: when True, attention passes ``attn_mask=None`` to SDPA if
         the batch has a single sample and all segment ids are equal (checked from the
         tensor values).
+      sdpa_backend: False/"auto" leaves SDPA dispatch untouched; "cudnn"/"flash" force
+        ``SDPBackend.CUDNN_ATTENTION``/``SDPBackend.FLASH_ATTENTION`` via
+        ``torch.nn.attention.sdpa_kernel``. Note "flash" cannot run with a non-None
+        ``attn_mask`` (combine it with ``elide_uniform_attn_mask`` on a uniform
+        single-sample batch).
 
     Returns:
       (B, L, in_channels) velocity prediction in float32. Only the positions
@@ -439,6 +475,8 @@ class Ideogram4_6Transformer(nn.Module):
       and batch_size == 1
       and bool((segment_ids == segment_ids[0, 0]).all().item())
     )
+    # Resolved once per forward; None means the default dispatch (no restriction).
+    sdpa_backends = _resolve_sdpa_backends(sdpa_backend)
     for layer in self.layers:
       h = layer(
         h,
@@ -447,6 +485,7 @@ class Ideogram4_6Transformer(nn.Module):
         sin=sin,
         adaln_input=adaln_input,
         elide_uniform_attn_mask=uniform_segments,
+        sdpa_backends=sdpa_backends,
       )
 
     out = self.final_layer(h, c=adaln_input)
