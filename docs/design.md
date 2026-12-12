@@ -1,6 +1,8 @@
-# Ideogram-4.6-dev inference optimisation: high-level design
+# Ideogram-4.6-dev inference optimisation: design
 
 ## 1. Goal
+**Goal: maximise speed on a consumer GPU (RTX 5090 target).** Losslessness is not a requirement. Lossy flags are in scope; each one is measured for fidelity and reported, not rejected.
+
 Lower wall-clock latency of Ideogram-4.6-dev text-to-image on one GPU, at 1024×1024,
 12 CFG-free steps, without changing the output (or, where it does change it, measuring
 how far).
@@ -43,9 +45,9 @@ text encoder pass (about 6%). The VAE decoder is measured separately, not modell
   and absolute timings will differ. Nothing has been measured on a 5090.
 
 ## 5. Quality contract
-An optimisation is "lossless" only if pixel output is identical to the baseline
-(max abs diff 0). It is "near-lossless" if the max pixel diff is at most 1 level, and "lossy"
-otherwise. Lossy flags need a fidelity report (mean diff, PSNR) before they are defaulted on.
+Each optimisation is labelled by its measured effect on the output: "lossless" (max pixel diff 0),
+"near-lossless" (at most 1 level), or "lossy". The label describes the trade-off; it is not a pass or fail gate.
+Every lossy flag ships with a fidelity report (mean diff, PSNR, pixels changed), so the trade-off is explicit.
 See `docs/OPTIMISATIONS.md` for each flag's class and evidence.
 
 ## 6. Risks

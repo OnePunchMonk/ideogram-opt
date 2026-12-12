@@ -1,6 +1,6 @@
-> Status note: this LLD was written before GPU measurement. Where it says "exact" for W1 or W4, the GPU results in `docs/OPTIMISATIONS.md` take precedence.
+> Status note: this document was written before GPU measurement. Where it says "exact" for W1 or W4, the GPU results in `docs/OPTIMISATIONS.md` take precedence.
 
-# Ideogram-4.6-dev: low-level design (source-verified)
+# Ideogram-4.6-dev: transformer and sampler architecture (source-verified)
 
 Source: `github.com/ideogram-oss/ideogram4.6` at clone depth 1, cloned to
 `/private/tmp/claude-501/s/957212932897/scratchpad/repo`. Every claim below cites

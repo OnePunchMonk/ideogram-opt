@@ -1,7 +1,7 @@
 # Optimisations: qualitative and quantitative
 
 ## Quantitative model (from the config, B=1, 1024², 100-token prompt)
-Derived in `docs/LLD.md` §6. Image tokens = 4,096 (patch 2, 16 px per token).
+Derived in `docs/architecture.md` §6. Image tokens = 4,096 (patch 2, 16 px per token).
 L = cond_len + 4,096 ≈ 4,196.
 
 | Quantity | Value |
