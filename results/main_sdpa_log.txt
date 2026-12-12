@@ -1,0 +1,165 @@
+debconf: delaying package configuration, since apt-utils is not installed
+WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv
+name, driver_version
+NVIDIA RTX PRO 6000 Blackwell Server Edition, 620.73.04
+device NVIDIA RTX PRO 6000 Blackwell Server Edition arch (12, 0) torch 2.15.0+cu132 cuda 13.2
+/code/bench_sdpa_backend.py:69: UserWarning: Memory efficient kernel not used because: (Triggered internally at /__w/pytorch/pytorch/aten/src/ATen/native/transformers/cuda/sdp_utils.cpp:1387.)
+  out = F.scaled_dot_product_attention(q, k, v, attn_mask=mask)
+/code/bench_sdpa_backend.py:69: UserWarning: Memory Efficient attention has been runtime disabled. (Triggered internally at /__w/pytorch/pytorch/aten/src/ATen/native/transformers/sdp_utils_cpp.h:618.)
+  out = F.scaled_dot_product_attention(q, k, v, attn_mask=mask)
+/code/bench_sdpa_backend.py:69: UserWarning: Flash attention kernel not used because: (Triggered internally at /__w/pytorch/pytorch/aten/src/ATen/native/transformers/cuda/sdp_utils.cpp:1389.)
+  out = F.scaled_dot_product_attention(q, k, v, attn_mask=mask)
+/code/bench_sdpa_backend.py:69: UserWarning: Flash attention has been runtime disabled. (Triggered internally at /__w/pytorch/pytorch/aten/src/ATen/native/transformers/sdp_utils_cpp.h:606.)
+  out = F.scaled_dot_product_attention(q, k, v, attn_mask=mask)
+/code/bench_sdpa_backend.py:69: UserWarning: cuDNN attention kernel not used because: (Triggered internally at /__w/pytorch/pytorch/aten/src/ATen/native/transformers/cuda/sdp_utils.cpp:1391.)
+  out = F.scaled_dot_product_attention(q, k, v, attn_mask=mask)
+/code/bench_sdpa_backend.py:69: UserWarning: head_dim should be no more than 128 (Triggered internally at /__w/pytorch/pytorch/aten/src/ATen/native/transformers/cuda/sdp_utils.cpp:806.)
+  out = F.scaled_dot_product_attention(q, k, v, attn_mask=mask)
+/code/bench_sdpa_backend.py:69: UserWarning: Flash Attention does not support non-null attn_mask. (Triggered internally at /__w/pytorch/pytorch/aten/src/ATen/native/transformers/sdp_utils_cpp.h:279.)
+  out = F.scaled_dot_product_attention(q, k, v, attn_mask=mask)
+/code/bench_sdpa_backend.py:69: UserWarning: cuDNN attention has been runtime disabled. (Triggered internally at /__w/pytorch/pytorch/aten/src/ATen/native/transformers/cuda/sdp_utils.cpp:1065.)
+  out = F.scaled_dot_product_attention(q, k, v, attn_mask=mask)
+=== BACKEND AVAILABILITY (head_dim=256) ===
+{
+  "mask=False": {
+    "flash": "ok (out (1, 18, 4196, 256))",
+    "mem_efficient": "ok (out (1, 18, 4196, 256))",
+    "cudnn": "unavailable: RuntimeError: No available kernel. Aborting execution.",
+    "math": "ok (out (1, 18, 4196, 256))"
+  },
+  "mask=True": {
+    "flash": "unavailable: RuntimeError: No available kernel. Aborting execution.",
+    "mem_efficient": "ok (out (1, 18, 4196, 256))",
+    "cudnn": "unavailable: RuntimeError: No available kernel. Aborting execution.",
+    "math": "ok (out (1, 18, 4196, 256))"
+  }
+}
+USDT:2026-12-12 16:28:05 1434:1434 SyncActivityProfilerHandler.cpp:39] profiler_start
+USDT:2026-12-12 16:28:05 1434:1434 SyncActivityProfilerHandler.cpp:46] profiler_stop
+USDT:2026-12-12 16:28:06 1434:1434 SyncActivityProfilerHandler.cpp:39] profiler_start
+USDT:2026-12-12 16:28:06 1434:1434 SyncActivityProfilerHandler.cpp:46] profiler_stop
+profiler event time field used: device_time_total
+=== DEFAULT DISPATCHED KERNELS ===
+{
+  "mask=False": [
+    "void pytorch_flash::flash_fwd_kernel<Flash_fwd_kernel_traits<256, 64, 64, 4, false, false, cutlass::bfloat16_t, Flash_kernel_traits<256, 64, 64, 4, cutlass::bfloat16_t> >, false, false, false, false, false, true, false, false>(pytorch_flash::Flash_fwd_params)"
+  ],
+  "mask=True": [
+    "fmha_cutlassF_bf16_aligned_32x128_gmem_sm80(PyTorchMemEffAttention::AttentionKernel<cutlass::bfloat16_t, cutlass::arch::Sm80, true, 32, 128, 65536, true, true>::Params)",
+    "void at::native::elementwise_kernel<128, 4, at::native::gpu_kernel_impl_nocast<at::native::(anonymous namespace)::where_kernel_impl(at::TensorIterator&)::{lambda()#1}::operator()() const::{lambda()#2}::operator()() const::{lambda(bool, unsigned short, unsigned short)#1}>(at::TensorIteratorBase&, at::native::(anonymous namespace)::where_kernel_impl(at::TensorIterator&)::{lambda()#1}::operator()() const::{lambda()#2}::operator()() const::{lambda(bool, unsigned short, unsigned short)#1} const&)::{lambda(int)#1}>(int, at::native::gpu_kernel_impl_nocast<at::native::(anonymous namespace)::where_kernel_impl(at::TensorIterator&)::{lambda()#1}::operator()() const::{lambda()#2}::operator()() const::{lambda(bool, unsigned short, unsigned short)#1}>(at::TensorIteratorBase&, at::native::(anonymous namespace)::where_kernel_impl(at::TensorIterator&)::{lambda()#1}::operator()() const::{lambda()#2}::operator()() const::{lambda(bool, unsigned short, unsigned short)#1} const&)::{lambda(int)#1})",
+    "void at::native::elementwise_kernel<128, 4, at::native::gpu_kernel_impl_nocast<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#12}::operator()() const::{lambda(c10::BFloat16)#1}>(at::TensorIteratorBase&, at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#12}::operator()() const::{lambda(c10::BFloat16)#1} const&)::{lambda(int)#1}>(int, at::native::gpu_kernel_impl_nocast<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#12}::operator()() const::{lambda(c10::BFloat16)#1}>(at::TensorIteratorBase&, at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#12}::operator()() const::{lambda(c10::BFloat16)#1} const&)::{lambda(int)#1})",
+    "void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<c10::BFloat16>, std::array<char*, 1ul>, false>(int, at::native::FillFunctor<c10::BFloat16>, std::array<char*, 1ul>)",
+    "Memset (Device)"
+  ]
+}
+/code/bench_sdpa_backend.py:128: UserWarning: Memory efficient kernel not used because: (Triggered internally at /__w/pytorch/pytorch/aten/src/ATen/native/transformers/cuda/sdp_utils.cpp:1387.)
+  F.scaled_dot_product_attention(q, k, v, attn_mask=mask)  # warm
+/code/bench_sdpa_backend.py:128: UserWarning: Memory Efficient attention has been runtime disabled. (Triggered internally at /__w/pytorch/pytorch/aten/src/ATen/native/transformers/sdp_utils_cpp.h:618.)
+  F.scaled_dot_product_attention(q, k, v, attn_mask=mask)  # warm
+/code/bench_sdpa_backend.py:128: UserWarning: Flash attention kernel not used because: (Triggered internally at /__w/pytorch/pytorch/aten/src/ATen/native/transformers/cuda/sdp_utils.cpp:1389.)
+  F.scaled_dot_product_attention(q, k, v, attn_mask=mask)  # warm
+/code/bench_sdpa_backend.py:128: UserWarning: Flash attention has been runtime disabled. (Triggered internally at /__w/pytorch/pytorch/aten/src/ATen/native/transformers/sdp_utils_cpp.h:606.)
+  F.scaled_dot_product_attention(q, k, v, attn_mask=mask)  # warm
+/code/bench_sdpa_backend.py:128: UserWarning: cuDNN attention kernel not used because: (Triggered internally at /__w/pytorch/pytorch/aten/src/ATen/native/transformers/cuda/sdp_utils.cpp:1391.)
+  F.scaled_dot_product_attention(q, k, v, attn_mask=mask)  # warm
+/code/bench_sdpa_backend.py:128: UserWarning: head_dim should be no more than 128 (Triggered internally at /__w/pytorch/pytorch/aten/src/ATen/native/transformers/cuda/sdp_utils.cpp:806.)
+  F.scaled_dot_product_attention(q, k, v, attn_mask=mask)  # warm
+/code/bench_sdpa_backend.py:128: UserWarning: Flash Attention does not support non-null attn_mask. (Triggered internally at /__w/pytorch/pytorch/aten/src/ATen/native/transformers/sdp_utils_cpp.h:279.)
+  F.scaled_dot_product_attention(q, k, v, attn_mask=mask)  # warm
+/code/bench_sdpa_backend.py:128: UserWarning: cuDNN attention has been runtime disabled. (Triggered internally at /__w/pytorch/pytorch/aten/src/ATen/native/transformers/cuda/sdp_utils.cpp:1065.)
+  F.scaled_dot_product_attention(q, k, v, attn_mask=mask)  # warm
+=== PER-LAYER ATTENTION TIME (ms, median of 5) ===
+{
+  "mask=False": {
+    "flash": 1.159,
+    "mem_efficient": 3.423,
+    "cudnn": "unavailable: RuntimeError",
+    "math": 12.412
+  },
+  "mask=True": {
+    "flash": "unavailable: RuntimeError",
+    "mem_efficient": 4.25,
+    "cudnn": "unavailable: RuntimeError",
+    "math": 14.244
+  }
+}
+
+(…)ion_pytorch_model.safetensors.index.json:   0%|          | 0.00/49.1k [00:00<?, ?B/s][A(…)ion_pytorch_model.safetensors.index.json: 100%|██████████| 49.1k/49.1k [00:00<00:00, 135MB/s]
+
+transformer/diffusion_pytorch_model-0000(…): reconstructing file:   0%|          |  0.00B / 9.97GB            [Atransformer/diffusion_pytorch_model-0000(…): downloading bytes:           |  0.00B            
+transformer/diffusion_pytorch_model-0000(…): reconstructing file:   3%|▎         |  268MB / 9.97GB, 13.0MB/s  [Atransformer/diffusion_pytorch_model-0000(…): downloading bytes: ▎         |  261MB, 22.9MB/s  
+transformer/diffusion_pytorch_model-0000(…): reconstructing file:   8%|▊         |  805MB / 9.97GB, 70.5MB/s  [Atransformer/diffusion_pytorch_model-0000(…): downloading bytes: ▉         |  886MB, 71.8MB/s  
+transformer/diffusion_pytorch_model-0000(…): reconstructing file:  17%|█▋        | 1.74GB / 9.97GB,  123MB/s  [Atransformer/diffusion_pytorch_model-0000(…): downloading bytes: █▋        | 1.68GB,  136MB/s  
+transformer/diffusion_pytorch_model-0000(…): reconstructing file:  28%|██▊       | 2.75GB / 9.97GB,  223MB/s  [Atransformer/diffusion_pytorch_model-0000(…): downloading bytes: ██▋       | 2.66GB,  209MB/s  
+transformer/diffusion_pytorch_model-0000(…): reconstructing file:  40%|████      | 4.02GB / 9.97GB,  293MB/s  [Atransformer/diffusion_pytorch_model-0000(…): downloading bytes: ███▊      | 3.81GB,  289MB/s  
+transformer/diffusion_pytorch_model-0000(…): reconstructing file:  56%|█████▌    | 5.57GB / 9.97GB,  393MB/s  [Atransformer/diffusion_pytorch_model-0000(…): downloading bytes: █████▏    | 5.17GB,  380MB/s  
+transformer/diffusion_pytorch_model-0000(…): reconstructing file:  73%|███████▎  | 7.24GB / 9.97GB,  518MB/s  [Atransformer/diffusion_pytorch_model-0000(…): downloading bytes: ██████▊   | 6.75GB,  474MB/s  
+transformer/diffusion_pytorch_model-0000(…): reconstructing file:  93%|█████████▎| 9.25GB / 9.97GB,  617MB/s  [Atransformer/diffusion_pytorch_model-0000(…): downloading bytes: ████████▍ | 8.45GB,  579MB/s  transformer/diffusion_pytorch_model-0000(…): downloading bytes: ██████████| 8.62GB,  583MB/s  transformer/diffusion_pytorch_model-0000(…): downloading bytes: ██████████| 8.62GB,  583MB/s  
+transformer/diffusion_pytorch_model-0000(…): reconstructing file: 100%|██████████| 9.97GB / 9.97GB,  687MB/s  
+
+transformer/diffusion_pytorch_model-0000(…): reconstructing file:   0%|          |  0.00B / 8.60GB            [Atransformer/diffusion_pytorch_model-0000(…): downloading bytes:           |  0.00B            
+transformer/diffusion_pytorch_model-0000(…): reconstructing file:   2%|▏         |  134MB / 8.60GB, 6.57MB/s  [Atransformer/diffusion_pytorch_model-0000(…): downloading bytes: █▎        | 1.15GB,  101MB/s  transformer/diffusion_pytorch_model-0000(…): downloading bytes: ███▊      | 3.32GB,  279MB/s  transformer/diffusion_pytorch_model-0000(…): downloading bytes: ██████▍   | 5.52GB,  456MB/s  
+transformer/diffusion_pytorch_model-0000(…): reconstructing file:  38%|███▊      | 3.29GB / 8.60GB,  157MB/s  [A
+transformer/diffusion_pytorch_model-0000(…): reconstructing file:  94%|█████████▍| 8.11GB / 8.60GB,  500MB/s  [Atransformer/diffusion_pytorch_model-0000(…): downloading bytes: ██████████| 7.45GB,  517MB/s  transformer/diffusion_pytorch_model-0000(…): downloading bytes: ██████████| 7.45GB,  517MB/s  
+transformer/diffusion_pytorch_model-0000(…): reconstructing file: 100%|██████████| 8.60GB / 8.60GB,  655MB/s  
+
+vae/diffusion_pytorch_model.safetensors: reconstructing file:   0%|          |  0.00B /  168MB            [Avae/diffusion_pytorch_model.safetensors: downloading bytes:           |  0.00B            vae/diffusion_pytorch_model.safetensors: downloading bytes: ██████████|  146MB, 14.0MB/s  vae/diffusion_pytorch_model.safetensors: downloading bytes: ██████████|  146MB, 14.0MB/s  
+vae/diffusion_pytorch_model.safetensors: reconstructing file: 100%|██████████|  168MB /  168MB, 16.4MB/s  
+
+tokenizer_config.json:   0%|          | 0.00/694 [00:00<?, ?B/s][Atokenizer_config.json: 100%|██████████| 694/694 [00:00<00:00, 4.61MB/s]
+
+tokenizer/tokenizer.json: reconstructing file:   0%|          |  0.00B / 11.4MB            [Atokenizer/tokenizer.json: downloading bytes:           |  0.00B            tokenizer/tokenizer.json: downloading bytes: ██████████| 3.40MB,  338kB/s  tokenizer/tokenizer.json: downloading bytes: ██████████| 3.40MB,  338kB/s  
+tokenizer/tokenizer.json: reconstructing file: 100%|██████████| 11.4MB / 11.4MB, 1.13MB/s  
+
+chat_template.jinja:   0%|          | 0.00/5.29k [00:00<?, ?B/s][Achat_template.jinja: 100%|██████████| 5.29k/5.29k [00:00<00:00, 38.3MB/s]
+
+config.json:   0%|          | 0.00/1.53k [00:00<?, ?B/s][Aconfig.json: 100%|██████████| 1.53k/1.53k [00:00<00:00, 10.8MB/s]
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+
+text_encoder/model.safetensors: reconstructing file:   0%|          |  0.00B / 16.3GB            [Atext_encoder/model.safetensors: downloading bytes:           |  0.00B            
+text_encoder/model.safetensors: reconstructing file:   1%|          |  124MB / 16.3GB            [Atext_encoder/model.safetensors: downloading bytes: ▏         |  338MB, 27.0MB/s  text_encoder/model.safetensors: downloading bytes: ▊         | 1.36GB, 90.6MB/s  text_encoder/model.safetensors: downloading bytes: ██▉       | 4.75GB,  394MB/s  
+text_encoder/model.safetensors: reconstructing file:  10%|█         | 1.63GB / 16.3GB, 61.2MB/s  [Atext_encoder/model.safetensors: downloading bytes: ████▉     | 7.98GB,  649MB/s  
+text_encoder/model.safetensors: reconstructing file:  39%|███▉      | 6.43GB / 16.3GB,  464MB/s  [Atext_encoder/model.safetensors: downloading bytes: ██████▋   | 11.0GB,  840MB/s  
+text_encoder/model.safetensors: reconstructing file:  59%|█████▉    | 9.65GB / 16.3GB,  747MB/s  [Atext_encoder/model.safetensors: downloading bytes: ████████▎ | 13.6GB,  996MB/s  
+text_encoder/model.safetensors: reconstructing file:  79%|███████▉  | 12.8GB / 16.3GB,  967MB/s  [A
+text_encoder/model.safetensors: reconstructing file: 100%|██████████| 16.3GB / 16.3GB,  979MB/s  [Atext_encoder/model.safetensors: downloading bytes: ██████████| 14.2GB,  851MB/s  text_encoder/model.safetensors: downloading bytes: ██████████| 14.2GB,  851MB/s  
+text_encoder/model.safetensors: reconstructing file: 100%|██████████| 16.3GB / 16.3GB, 1.04GB/s  
+
+Loading weights:   0%|          | 0/749 [00:00<?, ?it/s][ALoading weights: 100%|██████████| 749/749 [00:00<00:00, 13026.11it/s]
+/code/src/ideogram4/pipeline_ideogram4_6.py:758: FutureWarning: `past_key_values` is deprecated and will be removed in version 5.40.0 for `create_causal_mask`. Use `cache` instead.
+  causal_mask = create_causal_mask(
+/opt/v/lib/python3.12/site-packages/transformers/modeling_layers.py:124: FutureWarning: `past_key_values` is deprecated and will be removed in version 5.40.0 for `Qwen3VLTextDecoderLayer.forward`. Use `cache` instead.
+  return forward(self, *args, **kwargs)
+/opt/v/lib/python3.12/site-packages/triton/knobs.py:504: UserWarning: TRITON_DEFAULT_FP_FUSION is unset: defaulting to FP fusion ENABLED for backward compatibility in Triton 3.9. The default will change to DISABLED in Triton 3.10; set TRITON_DEFAULT_FP_FUSION=1 to keep fusion enabled or =0 to adopt the new default early and silence this warning.
+  warn_once(FP_FUSION_DEFAULT_WARNING)
+/code/src/ideogram4/pipeline_ideogram4_6.py:758: FutureWarning: `past_key_values` is deprecated and will be removed in version 5.40.0 for `create_causal_mask`. Use `cache` instead.
+  causal_mask = create_causal_mask(
+/opt/v/lib/python3.12/site-packages/transformers/modeling_layers.py:124: FutureWarning: `past_key_values` is deprecated and will be removed in version 5.40.0 for `Qwen3VLTextDecoderLayer.forward`. Use `cache` instead.
+  return forward(self, *args, **kwargs)
+/code/src/ideogram4/modeling_ideogram4_6.py:201: UserWarning: Memory efficient kernel not used because: (Triggered internally at /__w/pytorch/pytorch/aten/src/ATen/native/transformers/cuda/sdp_utils.cpp:1387.)
+  out = F.scaled_dot_product_attention(q, k, v, attn_mask=attn_mask)
+/code/src/ideogram4/modeling_ideogram4_6.py:201: UserWarning: Memory Efficient attention has been runtime disabled. (Triggered internally at /__w/pytorch/pytorch/aten/src/ATen/native/transformers/sdp_utils_cpp.h:618.)
+  out = F.scaled_dot_product_attention(q, k, v, attn_mask=attn_mask)
+/code/src/ideogram4/modeling_ideogram4_6.py:201: UserWarning: Flash attention kernel not used because: (Triggered internally at /__w/pytorch/pytorch/aten/src/ATen/native/transformers/cuda/sdp_utils.cpp:1389.)
+  out = F.scaled_dot_product_attention(q, k, v, attn_mask=attn_mask)
+/code/src/ideogram4/modeling_ideogram4_6.py:201: UserWarning: Flash attention has been runtime disabled. (Triggered internally at /__w/pytorch/pytorch/aten/src/ATen/native/transformers/sdp_utils_cpp.h:606.)
+  out = F.scaled_dot_product_attention(q, k, v, attn_mask=attn_mask)
+/code/src/ideogram4/modeling_ideogram4_6.py:201: UserWarning: cuDNN attention kernel not used because: (Triggered internally at /__w/pytorch/pytorch/aten/src/ATen/native/transformers/cuda/sdp_utils.cpp:1391.)
+  out = F.scaled_dot_product_attention(q, k, v, attn_mask=attn_mask)
+/code/src/ideogram4/modeling_ideogram4_6.py:201: UserWarning: head_dim should be no more than 128 (Triggered internally at /__w/pytorch/pytorch/aten/src/ATen/native/transformers/cuda/sdp_utils.cpp:806.)
+  out = F.scaled_dot_product_attention(q, k, v, attn_mask=attn_mask)
+=== END-TO-END A/B (1024x1024, 12 steps, seed 0) ===
+{
+  "sdpa_backend=cudnn + elide (mask removed)": "unavailable: RuntimeError: No available kernel. Aborting execution.",
+  "sdpa_backend=cudnn, mask kept": "unavailable: RuntimeError: No available kernel. Aborting execution.",
+  "reference (auto, mask kept -> mem_efficient)": "reference",
+  "elide_uniform_attn_mask alone (auto, elide on)": {
+    "max_pixel_diff_vs_ref": 51,
+    "pixels_changed_pct": 91.2576
+  },
+  "sdpa_backend=flash + elide (mask removed)": {
+    "max_pixel_diff_vs_ref": 51,
+    "pixels_changed_pct": 91.2576
+  }
+}
+Hint: If the job is still running, use `hf jobs logs -f OnePunchMonk101010/6b1d75dacc12545d6565c6f2` to stream new logs until it completes.
