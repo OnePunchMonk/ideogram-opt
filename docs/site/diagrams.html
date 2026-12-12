@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Diagrams</title><style>
+:root{--ink:#0f172a;--muted:#64748b;--line:#e2e8f0;--red:#b91c1c;--green:#047857;--blue:#1d4ed8;--bg:#f8fafc}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.6 -apple-system,system-ui,"Segoe UI",sans-serif;color:var(--ink)}
+main{max-width:960px;margin:0 auto;padding:32px 24px 72px}
+nav{display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:28px}
+nav a{padding:6px 12px;border-radius:999px;color:var(--ink);text-decoration:none;font-size:14px;border:1px solid var(--line)}
+nav a.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+h1{font-size:30px;line-height:1.2;margin:0 0 8px;letter-spacing:-0.01em}
+h2{font-size:20px;margin:40px 0 8px}
+h3{font-size:16px;margin:22px 0 6px}
+p{margin:0 0 12px}
+.sub{color:var(--muted);margin-bottom:24px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:22px 0}
+.stat{border:1px solid var(--line);border-radius:10px;padding:16px}
+.stat b{display:block;font-size:28px;letter-spacing:-0.02em}
+.stat span{color:var(--muted);font-size:14px}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0}
+.card{display:block;border:1px solid var(--line);border-radius:10px;padding:16px;color:var(--ink);text-decoration:none;background:#fff}
+.card:hover{border-color:var(--blue)}
+.card b{display:block;margin-bottom:4px}
+.card span{color:var(--muted);font-size:14px}
+table{width:100%;border-collapse:collapse;font-size:15px;margin:8px 0 14px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--muted);font-size:13px;font-weight:600}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.lossy{color:var(--red);font-weight:600}
+.lossless{color:var(--green);font-weight:600}
+.note{background:var(--bg);border-left:3px solid var(--blue);padding:12px 16px;border-radius:6px;margin:14px 0}
+.warn{background:#fef2f2;border-left:3px solid var(--red)}
+figure{margin:16px 0}
+figure img{width:100%;border:1px solid var(--line);border-radius:8px;display:block;background:#fff}
+figcaption{color:var(--muted);font-size:14px;margin-top:8px}
+.read{font-size:15px}
+.read li{margin:4px 0}
+code{font-size:13px;background:#f1f5f9;padding:1px 5px;border-radius:4px}
+footer{color:var(--muted);font-size:13px;margin-top:48px;border-top:1px solid var(--line);padding-top:14px}
+a{color:var(--blue)}
+.flow{display:flex;flex-direction:column;gap:0;margin:14px 0}
+.step{border:1px solid var(--line);border-radius:8px;padding:12px 14px;background:#fff}
+.step.q{border-color:var(--blue)}
+.step.y{border-color:var(--red);background:#fef2f2}
+.step.g{border-color:var(--green);background:#ecfdf5}
+.arrow{text-align:center;color:var(--muted);font-size:18px;line-height:1}
+@media(max-width:700px){.stats,.cards{grid-template-columns:1fr}}
+</style></head>
+<body><main>
+<nav><a href="index.html">Overview</a><a href="quant.html">Quantitative</a><a href="qual.html">Qualitative</a><a href="diagrams.html" class=on>Diagrams</a></nav>
+
+<h1>Diagrams</h1>
+<p class="sub">Each diagram, what to look for, and what it does not show.</p>
+
+<h2>1. Dataflow: one generation</h2>
+<figure><img src="diagrams/ideogram_dataflow.png" alt="Dataflow"></figure>
+<p class="read"><b>Read it as:</b> the prompt goes through Qwen3-VL-8B once, and its 13 hidden-state taps become conditioning for the DiT. The DiT then runs 12 denoising steps on a packed sequence (text, reference, output image tokens). A conv VAE decodes the latent to pixels.</p>
+<p class="read"><b>Not shown:</b> the magic-prompt rewrite, which is an optional external call before this pipeline.</p>
+
+<h2>2. Where each flag acts</h2>
+<figure><img src="diagrams/ideogram_optimisation_map.png" alt="Optimisation map"></figure>
+<p class="read"><b>Read it as:</b> green flags are exact, red flags change the output. The dashed box is the 12-step loop, where most of the time goes. Only the text encoder (W1, W2, W5) and attention (W4) are touched by a flag. The linear layers (about 87% of FLOPs) are only touched by `fp8_linear`, which changes the output and is slower on this card. That is why the exact speedup is small.</p>
+
+<h2>3. One transformer step</h2>
+<figure><img src="diagrams/transformer_step.png" alt="Transformer step"></figure>
+<p class="read"><b>Read it as:</b> one call to the DiT with its tensor shapes. The per-step work repeated every call (conditioning projection, rotary tables, timestep) is what W2, W3 and W6 remove. The attention mask (red) is what W4 removes for a single sample.</p>
+
+<h2>4. Root cause of the lossy difference</h2>
+<p class="read">The question was whether W1 and W4 are bugs or numerical differences. Each step below was tested on the GPU.</p>
+<div class="flow">
+  <div class="step q"><b>Does W4 change the output when the SDPA backend is held fixed?</b><br>Forcing the same backend on both sides gives max diff 0 on three prompts.</div>
+  <div class="arrow">↓ no, so the change comes from the kernel choice</div>
+  <div class="step g"><b>W4 is a kernel difference, not a logic change.</b> Flash without a mask runs a different kernel from memory-efficient attention with a mask.</div>
+  <div class="arrow">&nbsp;</div>
+  <div class="step q"><b>Does W1 change the output when the backend is held fixed?</b><br>Yes: 63–93% of pixels change with the backend fixed.</div>
+  <div class="arrow">↓ so we measured the feature difference directly</div>
+  <div class="step q"><b>How big is the W1 feature difference?</b><br>Max 0.12% of the largest text feature, about one bf16 rounding step.</div>
+  <div class="arrow">↓ it is rounding, not a bug</div>
+  <div class="step y"><b>The sampler amplifies bf16-level differences.</b> Adding bf16-scale noise to the text features changes 62–93% of pixels too.</div>
+</div>
+<p class="read"><b>Not shown:</b> whether a different sampler precision would remove the amplification. Not tested.</p>
+
+<h2>5. Decision</h2>
+<div class="note">Ship W1 and W4 as opt-in, or keep them default-on, depending on how much visible change is acceptable. The numbers are in the quantitative and qualitative pages. The choice is still open.</div>
+
+<footer>Code and logs: <a href="https://github.com/OnePunchMonk/ideogram-opt">github.com/OnePunchMonk/ideogram-opt</a>. Upstream model code: <a href="https://github.com/ideogram-oss/ideogram4.6">ideogram-oss/ideogram4.6</a> (Apache 2.0). Measured on RTX PRO 6000; no RTX 5090 runs yet.</footer>
+</main></body></html>

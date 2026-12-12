@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Qualitative results</title><style>
+:root{--ink:#0f172a;--muted:#64748b;--line:#e2e8f0;--red:#b91c1c;--green:#047857;--blue:#1d4ed8;--bg:#f8fafc}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.6 -apple-system,system-ui,"Segoe UI",sans-serif;color:var(--ink)}
+main{max-width:960px;margin:0 auto;padding:32px 24px 72px}
+nav{display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:28px}
+nav a{padding:6px 12px;border-radius:999px;color:var(--ink);text-decoration:none;font-size:14px;border:1px solid var(--line)}
+nav a.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+h1{font-size:30px;line-height:1.2;margin:0 0 8px;letter-spacing:-0.01em}
+h2{font-size:20px;margin:40px 0 8px}
+h3{font-size:16px;margin:22px 0 6px}
+p{margin:0 0 12px}
+.sub{color:var(--muted);margin-bottom:24px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:22px 0}
+.stat{border:1px solid var(--line);border-radius:10px;padding:16px}
+.stat b{display:block;font-size:28px;letter-spacing:-0.02em}
+.stat span{color:var(--muted);font-size:14px}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0}
+.card{display:block;border:1px solid var(--line);border-radius:10px;padding:16px;color:var(--ink);text-decoration:none;background:#fff}
+.card:hover{border-color:var(--blue)}
+.card b{display:block;margin-bottom:4px}
+.card span{color:var(--muted);font-size:14px}
+table{width:100%;border-collapse:collapse;font-size:15px;margin:8px 0 14px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--muted);font-size:13px;font-weight:600}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.lossy{color:var(--red);font-weight:600}
+.lossless{color:var(--green);font-weight:600}
+.note{background:var(--bg);border-left:3px solid var(--blue);padding:12px 16px;border-radius:6px;margin:14px 0}
+.warn{background:#fef2f2;border-left:3px solid var(--red)}
+figure{margin:16px 0}
+figure img{width:100%;border:1px solid var(--line);border-radius:8px;display:block;background:#fff}
+figcaption{color:var(--muted);font-size:14px;margin-top:8px}
+.read{font-size:15px}
+.read li{margin:4px 0}
+code{font-size:13px;background:#f1f5f9;padding:1px 5px;border-radius:4px}
+footer{color:var(--muted);font-size:13px;margin-top:48px;border-top:1px solid var(--line);padding-top:14px}
+a{color:var(--blue)}
+.flow{display:flex;flex-direction:column;gap:0;margin:14px 0}
+.step{border:1px solid var(--line);border-radius:8px;padding:12px 14px;background:#fff}
+.step.q{border-color:var(--blue)}
+.step.y{border-color:var(--red);background:#fef2f2}
+.step.g{border-color:var(--green);background:#ecfdf5}
+.arrow{text-align:center;color:var(--muted);font-size:18px;line-height:1}
+@media(max-width:700px){.stats,.cards{grid-template-columns:1fr}}
+</style></head>
+<body><main>
+<nav><a href="index.html">Overview</a><a href="quant.html">Quantitative</a><a href="qual.html" class=on>Qualitative</a><a href="diagrams.html">Diagrams</a></nav>
+
+<h1>Qualitative results</h1>
+<p class="sub">Same seed, same prompt. Baseline (all flags off) next to each config. Images are 768 px copies of the full 1024² output.</p>
+
+<h2>What holds</h2>
+<ul class="read">
+  <li>Layout, main subjects and lettering survive every lossy config on every prompt.</li>
+  <li>The five exact flags give identical images (max diff 0) on all eight detailed prompts.</li>
+</ul>
+
+<h2>What changes</h2>
+<ul class="read">
+  <li>Fine detail, edges and colour tone shift across the whole image. The change is not in one place.</li>
+  <li>Short prompts: the two lossy flags change 35–60% of pixels. Detailed prompts: all on changes 61–97%.</li>
+  <li>PSNR overstates the change on flat-colour art. The poster reads 17.6 dB but looks close to baseline.</li>
+</ul>
+
+<h2>Detailed prompts: baseline, W1, W4, all on</h2>
+<figure><img src="diagrams/eval_grid_1.png" alt="Detailed prompts, part 1"><figcaption>Shopfront, recipe card, poster, mountain scene.</figcaption></figure>
+<figure><img src="diagrams/eval_grid_2.png" alt="Detailed prompts, part 2"><figcaption>Product label, crowd, menu board, interior.</figcaption></figure>
+
+<h2>Where the change lands</h2>
+<figure><img src="diagrams/lossy_crops.png" alt="Worst block crops"><figcaption>Zoomed worst 64 px block for two prompts, with absolute difference. The fox treeline shifts; the shopfront door frame and cornice shift; the sign text does not.</figcaption></figure>
+
+<h2>Earlier short-prompt comparison</h2>
+<figure><img src="diagrams/qualitative_grid.png" alt="Fox and sign prompts"><figcaption>Fox and sign prompts, seed 0. Composition and text survive every lossy config.</figcaption></figure>
+
+<h2>Model artifacts (also in baseline)</h2>
+<div class="note">
+<ul class="read">
+  <li>The chalkboard sign in the shopfront prompt is illegible in every config, baseline included.</li>
+  <li>The poster's checkerboard background is in baseline too. It comes from the model, not from the flags.</li>
+</ul>
+</div>
+
+<h2>Fidelity numbers</h2>
+<figure><img src="diagrams/fidelity_pixels_changed.png" alt="Pixels changed by config"><figcaption>Share of pixels changed against baseline, seeds 0 and 1, short prompts.</figcaption></figure>
+
+<footer>Code and logs: <a href="https://github.com/OnePunchMonk/ideogram-opt">github.com/OnePunchMonk/ideogram-opt</a>. Upstream model code: <a href="https://github.com/ideogram-oss/ideogram4.6">ideogram-oss/ideogram4.6</a> (Apache 2.0). Measured on RTX PRO 6000; no RTX 5090 runs yet.</footer>
+</main></body></html>
