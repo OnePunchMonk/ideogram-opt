@@ -20,6 +20,10 @@ from ideogram4.constants import (
   OUTPUT_IMAGE_INDICATOR,
   QWEN3_VL_ACTIVATION_LAYERS,
 )
+from ideogram4.quantized_loading import (
+  dynamic_fp8_linear,
+  prepare_dynamic_fp8_linear,
+)
 
 
 @dataclass
@@ -139,10 +143,11 @@ class Ideogram4_6Attention(nn.Module):
     sin: torch.Tensor,
     *,
     elide_uniform_attn_mask: bool = True,
+    fp8_linear: bool = False,
   ) -> torch.Tensor:
     batch_size, seq_len, _ = x.shape
 
-    qkv = self.qkv(x)
+    qkv = dynamic_fp8_linear(self.qkv, x) if fp8_linear else self.qkv(x)
     qkv = qkv.view(batch_size, seq_len, 3, self.num_heads, self.head_dim)
     q, k, v = qkv.unbind(dim=2)
 
@@ -167,7 +172,7 @@ class Ideogram4_6Attention(nn.Module):
 
     out = F.scaled_dot_product_attention(q, k, v, attn_mask=attn_mask)
     out = out.transpose(1, 2).reshape(batch_size, seq_len, self.hidden_size)
-    return self.o(out)
+    return dynamic_fp8_linear(self.o, out) if fp8_linear else self.o(out)
 
 
 class Ideogram4_6MLP(nn.Module):
@@ -177,7 +182,11 @@ class Ideogram4_6MLP(nn.Module):
     self.w2 = nn.Linear(hidden_dim, dim, bias=False)
     self.w3 = nn.Linear(dim, hidden_dim, bias=False)
 
-  def forward(self, x: torch.Tensor) -> torch.Tensor:
+  def forward(self, x: torch.Tensor, *, fp8_linear: bool = False) -> torch.Tensor:
+    if fp8_linear:
+      w1 = dynamic_fp8_linear(self.w1, x)
+      w3 = dynamic_fp8_linear(self.w3, x)
+      return dynamic_fp8_linear(self.w2, F.silu(w1) * w3)
     return self.w2(F.silu(self.w1(x)) * self.w3(x))
 
 
@@ -210,6 +219,7 @@ class Ideogram4_6TransformerBlock(nn.Module):
     adaln_input: torch.Tensor,
     *,
     elide_uniform_attn_mask: bool = True,
+    fp8_linear: bool = False,
   ) -> torch.Tensor:
     mod = self.adaln_modulation(adaln_input)
     scale_msa, gate_msa, scale_mlp, gate_mlp = mod.chunk(4, dim=-1)
@@ -224,10 +234,24 @@ class Ideogram4_6TransformerBlock(nn.Module):
       cos=cos,
       sin=sin,
       elide_uniform_attn_mask=elide_uniform_attn_mask,
+      fp8_linear=fp8_linear,
     )
     x = x + gate_msa * self.attention_norm2(attn_out)
-    x = x + gate_mlp * self.ffn_norm2(self.feed_forward(self.ffn_norm1(x) * scale_mlp))
+    x = x + gate_mlp * self.ffn_norm2(
+      self.feed_forward(self.ffn_norm1(x) * scale_mlp, fp8_linear=fp8_linear)
+    )
     return x
+
+  def prepare_fp8_linears(self) -> None:
+    """Prepare only QKV/O and the three SwiGLU projections for W8A8."""
+    for linear in (
+      self.attention.qkv,
+      self.attention.o,
+      self.feed_forward.w1,
+      self.feed_forward.w2,
+      self.feed_forward.w3,
+    ):
+      prepare_dynamic_fp8_linear(linear)
 
 
 def _sinusoidal_embedding(
@@ -344,6 +368,7 @@ class Ideogram4_6Transformer(nn.Module):
     cos: Optional[torch.Tensor] = None,
     sin: Optional[torch.Tensor] = None,
     elide_uniform_attn_mask: bool = True,
+    fp8_linear: bool = False,
   ) -> torch.Tensor:
     """Velocity prediction.
 
@@ -447,7 +472,13 @@ class Ideogram4_6Transformer(nn.Module):
         sin=sin,
         adaln_input=adaln_input,
         elide_uniform_attn_mask=uniform_segments,
+        fp8_linear=fp8_linear,
       )
 
     out = self.final_layer(h, c=adaln_input)
     return out.to(torch.float32)
+
+  def prepare_fp8_linears(self) -> None:
+    """Prepare DiT block linears for the optional dynamic W8A8 path."""
+    for layer in self.layers:
+      layer.prepare_fp8_linears()

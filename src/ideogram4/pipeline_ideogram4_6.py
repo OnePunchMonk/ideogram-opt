@@ -449,6 +449,10 @@ class Ideogram4_6Pipeline:
     self.dtype = dtype
     self.caption_verifier = CaptionVerifier()
 
+    # Cache the optional W8A8 weights at load time.  This does not replace the
+    # original bf16 linears, so the all-false/original path is unchanged.
+    self.conditional_transformer.prepare_fp8_linears()
+
     shift, scale = get_latent_norm()
     self.latent_shift = shift.to(device)
     self.latent_scale = scale.to(device)
@@ -891,6 +895,7 @@ class Ideogram4_6Pipeline:
     llm_features_param_dtype: bool = True,
     precomputed_timesteps: bool = True,
     inference_mode_call: bool = True,
+    fp8_linear: bool = False,
   ) -> list[Image.Image]:
     """Generate images for the given prompts.
 
@@ -925,6 +930,10 @@ class Ideogram4_6Pipeline:
     - ``inference_mode_call``: run under ``torch.inference_mode()`` (instead of
       ``torch.no_grad()``) and stack the tapped hidden states with a single
       ``stack(dim=-1).reshape``.
+    - ``fp8_linear``: run the DiT block QKV, output, and SwiGLU linears as
+      rowwise-dynamic W8A8 FP8 matmuls. AdaLN, norms, patch projections, the
+      final layer, and ``llm_cond_proj`` remain in the model dtype. This is
+      intentionally lossy and defaults to off.
     """
     context = torch.inference_mode() if inference_mode_call else torch.no_grad()
     with context:
@@ -1039,6 +1048,7 @@ class Ideogram4_6Pipeline:
           cos=cos,
           sin=sin,
           elide_uniform_attn_mask=elide_uniform_attn_mask,
+          fp8_linear=fp8_linear,
         )
         v = out[:, cond_len:]
         z = z + v * delta
