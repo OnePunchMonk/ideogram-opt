@@ -1,0 +1,79 @@
+debconf: delaying package configuration, since apt-utils is not installed
+WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv
+name, driver_version
+NVIDIA RTX PRO 6000 Blackwell Server Edition, 620.73.04
+
+(…)ion_pytorch_model.safetensors.index.json:   0%|          | 0.00/49.1k [00:00<?, ?B/s][A(…)ion_pytorch_model.safetensors.index.json: 100%|██████████| 49.1k/49.1k [00:00<00:00, 56.8MB/s]
+
+transformer/diffusion_pytorch_model-0000(…): reconstructing file:   0%|          |  0.00B / 9.97GB            [Atransformer/diffusion_pytorch_model-0000(…): downloading bytes:           |  0.00B            
+transformer/diffusion_pytorch_model-0000(…): reconstructing file:   2%|▏         |  201MB / 9.97GB, 13.1MB/s  [Atransformer/diffusion_pytorch_model-0000(…): downloading bytes: ▎         |  263MB, 21.0MB/s  
+transformer/diffusion_pytorch_model-0000(…): reconstructing file:   8%|▊         |  805MB / 9.97GB, 70.7MB/s  [Atransformer/diffusion_pytorch_model-0000(…): downloading bytes: ▊         |  840MB, 71.0MB/s  
+transformer/diffusion_pytorch_model-0000(…): reconstructing file:  17%|█▋        | 1.68GB / 9.97GB,  116MB/s  [Atransformer/diffusion_pytorch_model-0000(…): downloading bytes: █▋        | 1.64GB,  131MB/s  
+transformer/diffusion_pytorch_model-0000(…): reconstructing file:  27%|██▋       | 2.68GB / 9.97GB,  212MB/s  [Atransformer/diffusion_pytorch_model-0000(…): downloading bytes: ██▌       | 2.59GB,  204MB/s  
+transformer/diffusion_pytorch_model-0000(…): reconstructing file:  40%|███▉      | 3.96GB / 9.97GB,  304MB/s  [Atransformer/diffusion_pytorch_model-0000(…): downloading bytes: ███▊      | 3.77GB,  285MB/s  
+transformer/diffusion_pytorch_model-0000(…): reconstructing file:  55%|█████▌    | 5.50GB / 9.97GB,  402MB/s  [Atransformer/diffusion_pytorch_model-0000(…): downloading bytes: █████▏    | 5.16GB,  377MB/s  
+transformer/diffusion_pytorch_model-0000(…): reconstructing file:  72%|███████▏  | 7.18GB / 9.97GB,  514MB/s  [Atransformer/diffusion_pytorch_model-0000(…): downloading bytes: ██████▋   | 6.70GB,  472MB/s  
+transformer/diffusion_pytorch_model-0000(…): reconstructing file:  93%|█████████▎| 9.25GB / 9.97GB,  625MB/s  [Atransformer/diffusion_pytorch_model-0000(…): downloading bytes: ████████▍ | 8.39GB,  573MB/s  transformer/diffusion_pytorch_model-0000(…): downloading bytes: ██████████| 8.62GB,  585MB/s  transformer/diffusion_pytorch_model-0000(…): downloading bytes: ██████████| 8.62GB,  585MB/s  
+transformer/diffusion_pytorch_model-0000(…): reconstructing file: 100%|██████████| 9.97GB / 9.97GB,  686MB/s  
+
+transformer/diffusion_pytorch_model-0000(…): reconstructing file:   0%|          |  0.00B / 8.60GB            [Atransformer/diffusion_pytorch_model-0000(…): downloading bytes:           |  0.00B            
+transformer/diffusion_pytorch_model-0000(…): reconstructing file:   6%|▌         |  537MB / 8.60GB, 6.57MB/s  [Atransformer/diffusion_pytorch_model-0000(…): downloading bytes: █▌        | 1.30GB,  104MB/s  
+transformer/diffusion_pytorch_model-0000(…): reconstructing file:  34%|███▍      | 2.95GB / 8.60GB,  236MB/s  [Atransformer/diffusion_pytorch_model-0000(…): downloading bytes: ████▏     | 3.55GB,  300MB/s  transformer/diffusion_pytorch_model-0000(…): downloading bytes: ██████▊   | 5.87GB,  485MB/s  
+transformer/diffusion_pytorch_model-0000(…): reconstructing file:  70%|███████   | 6.04GB / 8.60GB,  471MB/s  [Atransformer/diffusion_pytorch_model-0000(…): downloading bytes: ██████████| 7.45GB,  594MB/s  transformer/diffusion_pytorch_model-0000(…): downloading bytes: ██████████| 7.45GB,  594MB/s  
+transformer/diffusion_pytorch_model-0000(…): reconstructing file: 100%|██████████| 8.60GB / 8.60GB,  709MB/s  
+
+vae/diffusion_pytorch_model.safetensors: reconstructing file:   0%|          |  0.00B /  168MB            [Avae/diffusion_pytorch_model.safetensors: downloading bytes:           |  0.00B            vae/diffusion_pytorch_model.safetensors: downloading bytes: ██████████|  146MB, 14.0MB/s  vae/diffusion_pytorch_model.safetensors: downloading bytes: ██████████|  146MB, 14.0MB/s  
+vae/diffusion_pytorch_model.safetensors: reconstructing file: 100%|██████████|  168MB /  168MB, 16.4MB/s  
+
+tokenizer_config.json:   0%|          | 0.00/694 [00:00<?, ?B/s][Atokenizer_config.json: 100%|██████████| 694/694 [00:00<00:00, 5.42MB/s]
+
+tokenizer/tokenizer.json: reconstructing file:   0%|          |  0.00B / 11.4MB            [Atokenizer/tokenizer.json: downloading bytes:           |  0.00B            tokenizer/tokenizer.json: downloading bytes: ██████████| 3.40MB,  338kB/s  tokenizer/tokenizer.json: downloading bytes: ██████████| 3.40MB,  338kB/s  
+tokenizer/tokenizer.json: reconstructing file: 100%|██████████| 11.4MB / 11.4MB, 1.13MB/s  
+
+chat_template.jinja:   0%|          | 0.00/5.29k [00:00<?, ?B/s][Achat_template.jinja: 100%|██████████| 5.29k/5.29k [00:00<00:00, 43.0MB/s]
+
+config.json:   0%|          | 0.00/1.53k [00:00<?, ?B/s][Aconfig.json: 100%|██████████| 1.53k/1.53k [00:00<00:00, 13.7MB/s]
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+
+text_encoder/model.safetensors: reconstructing file:   0%|          |  0.00B / 16.3GB            [Atext_encoder/model.safetensors: downloading bytes:           |  0.00B            
+text_encoder/model.safetensors: reconstructing file:   2%|▏         |  264MB / 16.3GB, 22.8MB/s  [Atext_encoder/model.safetensors: downloading bytes: ▏         |  326MB, 27.4MB/s  
+text_encoder/model.safetensors: reconstructing file:   4%|▍         |  671MB / 16.3GB, 60.6MB/s  [Atext_encoder/model.safetensors: downloading bytes: ▌         |  859MB, 53.6MB/s  
+text_encoder/model.safetensors: reconstructing file:  21%|██▏       | 3.49GB / 16.3GB,  252MB/s  [Atext_encoder/model.safetensors: downloading bytes: ██▌       | 4.27GB,  346MB/s  
+text_encoder/model.safetensors: reconstructing file:  34%|███▎      | 5.49GB / 16.3GB,  449MB/s  [Atext_encoder/model.safetensors: downloading bytes: ████      | 6.55GB,  530MB/s  text_encoder/model.safetensors: downloading bytes: █████▎    | 8.66GB,  660MB/s  
+text_encoder/model.safetensors: reconstructing file:  46%|████▌     | 7.42GB / 16.3GB,  535MB/s  [Atext_encoder/model.safetensors: downloading bytes: ██████▋   | 11.0GB,  792MB/s  
+text_encoder/model.safetensors: reconstructing file:  57%|█████▋    | 9.34GB / 16.3GB,  638MB/s  [Atext_encoder/model.safetensors: downloading bytes: ████████▎ | 13.6GB,  947MB/s  
+text_encoder/model.safetensors: reconstructing file:  85%|████████▌ | 13.9GB / 16.3GB,  931MB/s  [Atext_encoder/model.safetensors: downloading bytes: ██████████| 14.2GB,  909MB/s  text_encoder/model.safetensors: downloading bytes: ██████████| 14.2GB,  909MB/s  
+text_encoder/model.safetensors: reconstructing file: 100%|██████████| 16.3GB / 16.3GB, 1.10GB/s  
+
+Loading weights:   0%|          | 0/749 [00:00<?, ?it/s][ALoading weights: 100%|██████████| 749/749 [00:00<00:00, 14309.36it/s]
+/code/src/ideogram4/pipeline_ideogram4_6.py:743: FutureWarning: `past_key_values` is deprecated and will be removed in version 5.40.0 for `create_causal_mask`. Use `cache` instead.
+  causal_mask = create_causal_mask(
+/opt/v/lib/python3.12/site-packages/transformers/modeling_layers.py:124: FutureWarning: `past_key_values` is deprecated and will be removed in version 5.40.0 for `Qwen3VLTextDecoderLayer.forward`. Use `cache` instead.
+  return forward(self, *args, **kwargs)
+/opt/v/lib/python3.12/site-packages/triton/knobs.py:504: UserWarning: TRITON_DEFAULT_FP_FUSION is unset: defaulting to FP fusion ENABLED for backward compatibility in Triton 3.9. The default will change to DISABLED in Triton 3.10; set TRITON_DEFAULT_FP_FUSION=1 to keep fusion enabled or =0 to adopt the new default early and silence this warning.
+  warn_once(FP_FUSION_DEFAULT_WARNING)
+/code/src/ideogram4/pipeline_ideogram4_6.py:743: FutureWarning: `past_key_values` is deprecated and will be removed in version 5.40.0 for `create_causal_mask`. Use `cache` instead.
+  causal_mask = create_causal_mask(
+/opt/v/lib/python3.12/site-packages/transformers/modeling_layers.py:124: FutureWarning: `past_key_values` is deprecated and will be removed in version 5.40.0 for `Qwen3VLTextDecoderLayer.forward`. Use `cache` instead.
+  return forward(self, *args, **kwargs)
+ROW {"prompt": "fox", "compare": "truncate_math vs baseline_math", "max_abs": 178, "mean_abs": 1.714, "pixels_changed_pct": 83.57}
+ROW {"prompt": "fox", "compare": "elide_math vs baseline_math", "max_abs": 0, "mean_abs": 0.0, "pixels_changed_pct": 0.0}
+ROW {"prompt": "fox", "compare": "baseline_math vs baseline", "max_abs": 94, "mean_abs": 0.952, "pixels_changed_pct": 73.51}
+ROW {"prompt": "fox", "compare": "truncate vs baseline", "max_abs": 169, "mean_abs": 1.196, "pixels_changed_pct": 85.37}
+ROW {"prompt": "fox", "compare": "elide vs baseline", "max_abs": 168, "mean_abs": 0.828, "pixels_changed_pct": 66.62}
+ROW {"prompt": "fox", "compare": "baseline_noise vs baseline", "max_abs": 54, "mean_abs": 0.486, "pixels_changed_pct": 61.53}
+ROW {"prompt": "shopfront", "compare": "truncate_math vs baseline_math", "max_abs": 219, "mean_abs": 4.295, "pixels_changed_pct": 93.4}
+ROW {"prompt": "shopfront", "compare": "elide_math vs baseline_math", "max_abs": 0, "mean_abs": 0.0, "pixels_changed_pct": 0.0}
+ROW {"prompt": "shopfront", "compare": "baseline_math vs baseline", "max_abs": 219, "mean_abs": 4.566, "pixels_changed_pct": 92.46}
+ROW {"prompt": "shopfront", "compare": "truncate vs baseline", "max_abs": 229, "mean_abs": 5.168, "pixels_changed_pct": 96.08}
+ROW {"prompt": "shopfront", "compare": "elide vs baseline", "max_abs": 213, "mean_abs": 2.524, "pixels_changed_pct": 81.77}
+ROW {"prompt": "shopfront", "compare": "baseline_noise vs baseline", "max_abs": 229, "mean_abs": 4.012, "pixels_changed_pct": 92.88}
+ROW {"prompt": "poster_text", "compare": "truncate_math vs baseline_math", "max_abs": 241, "mean_abs": 9.356, "pixels_changed_pct": 63.44}
+ROW {"prompt": "poster_text", "compare": "elide_math vs baseline_math", "max_abs": 0, "mean_abs": 0.0, "pixels_changed_pct": 0.0}
+ROW {"prompt": "poster_text", "compare": "baseline_math vs baseline", "max_abs": 235, "mean_abs": 6.588, "pixels_changed_pct": 68.52}
+ROW {"prompt": "poster_text", "compare": "truncate vs baseline", "max_abs": 242, "mean_abs": 5.013, "pixels_changed_pct": 61.44}
+ROW {"prompt": "poster_text", "compare": "elide vs baseline", "max_abs": 234, "mean_abs": 3.745, "pixels_changed_pct": 62.84}
+ROW {"prompt": "poster_text", "compare": "baseline_noise vs baseline", "max_abs": 235, "mean_abs": 6.528, "pixels_changed_pct": 65.21}
+VAE_DECODE_1024 {"median_s": 0.0879, "runs": 5}
+PROBE_DONE
+Hint: If the job is still running, use `hf jobs logs -f OnePunchMonk101010/6b1d47f2cc12545d656586a9` to stream new logs until it completes.

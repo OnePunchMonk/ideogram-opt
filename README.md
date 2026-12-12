@@ -67,9 +67,9 @@ The chalkboard sign in the shopfront prompt is illegible in every config, baseli
 
 ## Next
 
-1. Find the root cause of the GPU differences in W1 and W4.
-2. If a fix keeps the speed, make it the default. If not, decide whether to ship the lossy flags as an opt-in.
-3. Measure the VAE decode and the magic-prompt path. Neither is in the numbers yet.
+1. Root cause, partly done. W4 is exact under the same SDPA backend, so its difference is kernel choice. W1 changes pixels even with the backend fixed, at the same scale as bf16 noise. Open: measure the W1 feature difference directly.
+2. Decide whether the lossy flags ship as opt-in. Making W4 lossless needs the masked kernel, which gives up its speed.
+3. VAE decode is 0.088 s at 1024² (about 3%). The magic-prompt path is not measured yet and needs an OpenRouter key.
 
 ## Repository
 

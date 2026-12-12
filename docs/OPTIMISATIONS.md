@@ -92,3 +92,80 @@ Eight 60–100 word prompts, baseline vs each config. Job `6b1d3c2283f78225c4a12
 | interior_detail | 25.1 | 25.4 | 25.3 | 96.6 |
 
 Lossless-only is exact (max diff 0) on all eight prompts. Lettering and layout survive the lossy configs on every prompt (`docs/diagrams/eval_grid_1.png`, `eval_grid_2.png`). The chalkboard sign is illegible in every config, baseline included. The poster checkerboard background also appears in baseline, so it is a model artifact. PSNR overstates the change on flat-colour art.
+
+## Root-cause probe (RTX PRO 6000, bf16, 1024², seed 0)
+
+Job `6b1d47f2cc12545d656586a9`, log in `results/root_cause_log.txt`. Probe script: `bench/probe_root_cause.py`.
+
+"math" means the SDPA math backend is forced on both sides of the comparison.
+
+| Compare | Prompt | Max diff | Pixels changed % |
+|---|---|---:|---:|
+| elide_math vs baseline_math | fox | 0 | 0.0 |
+| elide_math vs baseline_math | shopfront | 0 | 0.0 |
+| elide_math vs baseline_math | poster_text | 0 | 0.0 |
+| truncate_math vs baseline_math | fox | 178 | 83.6 |
+| truncate_math vs baseline_math | shopfront | 219 | 93.4 |
+| truncate_math vs baseline_math | poster_text | 241 | 63.4 |
+| baseline_math vs baseline (default backend) | fox | 94 | 73.5 |
+| baseline_math vs baseline (default backend) | shopfront | 219 | 92.5 |
+| baseline_math vs baseline (default backend) | poster_text | 235 | 68.5 |
+| baseline_noise vs baseline (bf16-scale noise on text features) | fox | 54 | 61.5 |
+| baseline_noise vs baseline (bf16-scale noise on text features) | shopfront | 229 | 92.9 |
+| baseline_noise vs baseline (bf16-scale noise on text features) | poster_text | 235 | 65.2 |
+
+VAE decode at 1024²: 0.088 s median (5 runs), about 3% of the 3.19 s all-on run.
+
+Interpretation:
+- **W4 (elide_uniform_attn_mask):** the mask logic is exact. Its difference from baseline comes entirely from the SDPA kernel choice (flash without a mask vs the masked kernel). Forcing the same backend removes the difference.
+- **W1 (truncate_llm_encode):** not a backend effect. Under the same forced backend it still changes 63–93% of pixels. The feature difference has not been measured directly, so whether truncation is exact at the feature level is still open.
+- **Sensitivity:** bf16-scale noise on the text features, or a backend switch alone, changes pixels by the same order as W1. The sampler is sensitive to bf16-level perturbations, so W1 and W4 are numerical differences, not visible bugs.
+
+## Compile and CUDA graphs (RTX PRO 6000, bf16, 1024², 12 steps, seed 0)
+
+Job `6b1d4e1bcc12545d6565985c`, log `results/compile_graphs_log.txt`. Script `bench/bench_compile_graphs.py`. Written by Mistral Vibe on branch `opt/compile-graphs`.
+
+| Config | Median (s) | Speedup vs reference | Max pixel diff |
+|---|---:|---:|---:|
+| reference (flags off) | 3.159 | 1.000× | 0 |
+| `torch.compile` | 2.882 | 1.096× | 46 |
+| CUDA graphs | 3.170 | 0.996× | 0 |
+| compile + CUDA graphs | 2.883 | 1.095× | 46 |
+
+`torch.compile` changes the output (max diff 46), so it fails the lossless bar. CUDA graphs are exact but give no speedup.
+
+## SDPA backends at head_dim 256 (RTX PRO 6000, bf16)
+
+Job `6b1d586bcc12545d6565aeda`, log `results/sdpa_backend_log.txt`. Script `bench/bench_sdpa_backend.py`. Written by Cursor, fixed by Mistral Vibe on branch `opt/sdpa-cudnn`.
+
+Availability:
+
+| Backend | No mask (batch 1) | With block mask |
+|---|---|---|
+| flash | ok | unavailable |
+| memory-efficient | ok | ok |
+| cuDNN | unavailable | unavailable |
+
+Per-layer attention time, median of 5 (ms):
+
+| Backend | No mask | With mask |
+|---|---:|---:|
+| flash | 1.159 | unavailable |
+| memory-efficient | 3.441 | 4.246 |
+| cuDNN | unavailable | unavailable |
+
+The run ended before the end-to-end A/B section. That section forces cuDNN and flash, which raises when the mask is present. The end-to-end pixel diff for the SDPA flag is therefore not measured. Flash without a mask is about 3× faster per layer than memory-efficient, which is the same effect `elide_uniform_attn_mask` exploits.
+
+## SDPA end-to-end A/B (RTX PRO 6000, bf16, 1024², 12 steps, seed 0, "fox" prompt)
+
+Job `6b1d5e6783f78225c4a17a3f`, log `results/sdpa_backend_log.txt`, script `bench/bench_sdpa_backend.py`. Reference: memory-efficient attention pinned with the mask kept. This reference differs from the default-dispatch baseline used in the fidelity tables above, so the numbers are not directly comparable to those.
+
+| Config | Max pixel diff vs reference | Pixels changed % |
+|---|---:|---:|
+| Reference (mem-efficient, mask kept) | 0 | 0 |
+| `elide_uniform_attn_mask` alone (flash, mask removed) | 51 | 91.3 |
+| `sdpa_backend=flash` + elide | 51 | 91.3 |
+| `sdpa_backend=cudnn` + elide | unavailable: no available kernel | — |
+| `sdpa_backend=cudnn`, mask kept | unavailable: no available kernel | — |
+
+`sdpa_backend=flash` and `elide_uniform_attn_mask` alone give identical output, as expected, since both run flash without a mask. cuDNN does not run at head_dim 256 on this build.
