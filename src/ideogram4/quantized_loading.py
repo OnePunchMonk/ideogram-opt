@@ -288,3 +288,85 @@ def load_fp8_state_dict(
     warnings.warn(f"missing keys after fp8 load: {missing[:10]}", stacklevel=2)
 
   model.to(device)
+
+
+# ---------------------------------------------------------------------------
+# Dynamic-activation FP8 for the DiT block linears (W8A8)
+# ---------------------------------------------------------------------------
+
+
+def _quantize_activation_rowwise(
+  x: torch.Tensor,
+) -> tuple[torch.Tensor, torch.Tensor]:
+  """Quantize an activation matrix rowwise for ``torch._scaled_mm``.
+
+  The last dimension is the contraction dimension.  The returned scale is the
+  dequantization scale, with one value per flattened activation row.
+  """
+  x_2d = x.reshape(-1, x.shape[-1])
+  x_float = x_2d.to(torch.float32)
+  scale = x_float.abs().amax(dim=1, keepdim=True).clamp(min=1e-12)
+  scale = scale / FP8_E4M3_MAX
+  x_fp8 = (x_float / scale).clamp(-FP8_E4M3_MAX, FP8_E4M3_MAX).to(
+    FP8_WEIGHT_DTYPE
+  )
+  return x_fp8, scale
+
+
+def prepare_dynamic_fp8_linear(linear: nn.Module) -> None:
+  """Cache a Linear's FP8 weight and rowwise scale for dynamic W8A8 use.
+
+  For the official weight-only FP8 checkpoint, the existing FP8 payload is
+  reused directly.  For a bf16 checkpoint, the weight is quantized here while
+  the pipeline is being constructed.  The original weight and bias remain on
+  the module for the flag-off path.
+  """
+  if hasattr(linear, "_fp8_weight"):
+    return
+
+  if isinstance(linear, Fp8Linear):
+    weight_fp8 = linear.weight.detach()
+    weight_scale = linear.weight_scale.detach()
+  elif isinstance(linear, nn.Linear):
+    weight_fp8, weight_scale = quantize_weight_to_fp8(linear.weight)
+  else:
+    raise TypeError(f"dynamic FP8 preparation requires a Linear, got {type(linear)}")
+
+  linear.register_buffer("_fp8_weight", weight_fp8, persistent=False)
+  linear.register_buffer("_fp8_weight_scale", weight_scale, persistent=False)
+
+
+def dynamic_fp8_linear(linear: nn.Module, x: torch.Tensor) -> torch.Tensor:
+  """Run a rowwise-dynamic W8A8 linear using the cached FP8 weight."""
+  if not hasattr(linear, "_fp8_weight"):
+    prepare_dynamic_fp8_linear(linear)
+
+  x_fp8, x_scale = _quantize_activation_rowwise(x)
+  weight_fp8 = linear._fp8_weight  # type: ignore[attr-defined]
+  weight_scale = linear._fp8_weight_scale  # type: ignore[attr-defined]
+  bias = getattr(linear, "bias", None)
+  if bias is not None:
+    bias = bias.to(dtype=x.dtype)
+
+  # The native rowwise kernel is available on CUDA FP8 tensor-core hardware.
+  # Keep a numerically equivalent dequantized fallback for CPU tests and for
+  # devices/builds without the private kernel.
+  if x.device.type == "cuda" and hasattr(torch, "_scaled_mm"):
+    out = torch._scaled_mm(
+      x_fp8,
+      weight_fp8.t(),
+      scale_a=x_scale,
+      scale_b=weight_scale.to(device=x.device).unsqueeze(0),
+      bias=bias,
+      out_dtype=x.dtype,
+      use_fast_accum=False,
+    )
+    # Some older PyTorch builds returned (output, amax) here.
+    if isinstance(out, tuple):
+      out = out[0]
+  else:
+    x_dequant = x_fp8.to(x.dtype) * x_scale.to(x.dtype)
+    weight = weight_fp8.to(x.dtype) * weight_scale.to(x.dtype).unsqueeze(1)
+    out = F.linear(x_dequant, weight, bias)
+
+  return out.reshape(*x.shape[:-1], linear.out_features)  # type: ignore[attr-defined]

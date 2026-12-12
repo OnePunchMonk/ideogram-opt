@@ -22,6 +22,7 @@ FLAGS = [
   "llm_features_param_dtype",
   "precomputed_timesteps",
   "inference_mode_call",
+  "fp8_linear",
 ]
 PROMPTS = {
   "short": "a red fox standing in fresh snow at dawn, photograph",

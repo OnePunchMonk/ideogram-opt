@@ -456,6 +456,10 @@ class Ideogram4_6Pipeline:
     self.dtype = dtype
     self.caption_verifier = CaptionVerifier()
 
+    # Cache the optional W8A8 weights at load time.  This does not replace the
+    # original bf16 linears, so the all-false/original path is unchanged.
+    self.conditional_transformer.prepare_fp8_linears()
+
     shift, scale = get_latent_norm()
     self.latent_shift = shift.to(device)
     self.latent_scale = scale.to(device)
@@ -905,6 +909,7 @@ class Ideogram4_6Pipeline:
     compile_transformer: bool = False,
     cuda_graphs: bool = False,
     sdpa_backend: str | bool = False,
+    fp8_linear: bool = False,
   ) -> list[Image.Image]:
     """Generate images for the given prompts.
 
@@ -940,7 +945,7 @@ class Ideogram4_6Pipeline:
       ``torch.no_grad()``) and stack the tapped hidden states with a single
       ``stack(dim=-1).reshape``.
 
-    The three remaining flags default to False (original path) and are CUDA-oriented:
+    The remaining flags default to False (original path):
 
     - ``compile_transformer``: run the DiT forward through ``torch.compile``
       (mode ``max-autotune-no-cudagraphs``, cached on the pipeline). Shapes are
@@ -958,6 +963,10 @@ class Ideogram4_6Pipeline:
       ``SDPBackend.FLASH_ATTENTION`` via ``torch.nn.attention.sdpa_kernel``.
       ``"flash"`` cannot run with a non-None ``attn_mask``, so combine it with
       ``elide_uniform_attn_mask`` on a uniform single-sample batch.
+    - ``fp8_linear``: run the DiT block QKV, output, and SwiGLU linears as
+      rowwise-dynamic W8A8 FP8 matmuls. AdaLN, norms, patch projections, the
+      final layer, and ``llm_cond_proj`` remain in the model dtype. This is
+      intentionally lossy and defaults to off.
     """
     context = torch.inference_mode() if inference_mode_call else torch.no_grad()
     with context:
@@ -1086,6 +1095,7 @@ class Ideogram4_6Pipeline:
           sin=sin,
           elide_uniform_attn_mask=elide_uniform_attn_mask,
           uniform_segments=uniform_segments,
+          fp8_linear=fp8_linear,
           batch_size=batch_size,
           cond_len=cond_len,
           num_image_tokens=num_image_tokens,
@@ -1125,6 +1135,7 @@ class Ideogram4_6Pipeline:
             elide_uniform_attn_mask=elide_uniform_attn_mask,
             uniform_segments=uniform_segments,
             sdpa_backend=sdpa_backend,
+            fp8_linear=fp8_linear,
           )
         v = out[:, cond_len:]
         z = z + v * delta
@@ -1156,6 +1167,7 @@ class Ideogram4_6Pipeline:
     sin: Optional[torch.Tensor],
     elide_uniform_attn_mask: bool,
     uniform_segments: Optional[bool],
+    fp8_linear: bool,
     batch_size: int,
     cond_len: int,
     num_image_tokens: int,
@@ -1166,9 +1178,9 @@ class Ideogram4_6Pipeline:
     The capture uses static input buffers, so every sampling step replays the same
     graph; only x (the packed noise) and t change per step and are copied into the
     buffers before each replay. L is fixed for a given resolution and prompt, so
-    the cache key (batch, L, dtypes, which optional tensors are present) makes one
-    capture serve all steps; a new key (another resolution or prompt length)
-    captures a fresh graph instead of recompiling per step.
+    the cache key (batch, L, flags, dtypes, which optional tensors are present)
+    makes one capture serve all steps; a new key (another resolution or prompt
+    length) captures a fresh graph instead of recompiling per step.
 
     The step-constant conditioning tensors are refreshed from the current call's
     inputs on every invocation, so a cache hit never replays stale conditioning.
@@ -1178,6 +1190,7 @@ class Ideogram4_6Pipeline:
       batch_size,
       seq_len,
       bool(compile_transformer),
+      fp8_linear,
       llm_features.dtype,
       precomputed_llm_cond is not None,
       cos is not None and sin is not None,
@@ -1220,6 +1233,7 @@ class Ideogram4_6Pipeline:
           sin=buffers["sin"],
           elide_uniform_attn_mask=elide_uniform_attn_mask,
           uniform_segments=uniform_segments,
+          fp8_linear=fp8_linear,
         )
 
       # Warm up on a side stream so the capture below runs against a steady
