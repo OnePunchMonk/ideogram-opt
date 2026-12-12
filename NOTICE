@@ -1,0 +1,8 @@
+ideogram-opt
+Copyright 2026 OnePunchMonk
+
+This repository contains a modified copy of the Ideogram-4.6-dev inference package.
+Upstream: https://github.com/ideogram-oss/ideogram4.6 (Apache License 2.0, see LICENSE).
+The files under src/ideogram4/ originate from that project. Changes are the optimisation
+flags described in docs/OPTIMISATIONS.md. Model weights are governed by their own license on
+Hugging Face (ideogram-ai/Ideogram-4.6-dev); this repository does not redistribute them.

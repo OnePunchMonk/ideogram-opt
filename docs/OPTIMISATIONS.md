@@ -74,3 +74,21 @@ Findings:
 - VAE decoder timing: not measured.
 - Magic prompt and snapback timing: not in the benchmark.
 - Root cause of the lossy differences (kernel change vs. a logic bug).
+
+
+## Detailed-prompt eval (RTX PRO 6000, bf16, 1024², seed 0)
+
+Eight 60–100 word prompts, baseline vs each config. Job `6b1d3c2283f78225c4a12403`, log in `results/eval_detailed_log.txt`.
+
+| Prompt | Truncate PSNR dB | Elide PSNR dB | All-on PSNR dB | All-on pixels changed % |
+|---|---:|---:|---:|---:|
+| shopfront | 21.1 | 23.1 | 23.9 | 95.5 |
+| recipe_card | 27.6 | 27.2 | 28.4 | 90.2 |
+| mountain_scene | 36.2 | 35.8 | 37.7 | 73.8 |
+| poster_text | 17.7 | 17.5 | 17.6 | 69.6 |
+| product_label | 35.7 | 35.8 | 36.3 | 61.3 |
+| crowd_detail | 23.1 | 23.9 | 25.7 | 93.9 |
+| menu_board | 19.9 | 22.6 | 22.2 | 96.5 |
+| interior_detail | 25.1 | 25.4 | 25.3 | 96.6 |
+
+Lossless-only is exact (max diff 0) on all eight prompts. Lettering and layout survive the lossy configs on shopfront, recipe card and poster (`docs/diagrams/eval_text_grid.png`). The chalkboard sign is illegible in every config, baseline included. The poster checkerboard background also appears in baseline, so it is a model artifact. PSNR overstates the change on flat-colour art.
