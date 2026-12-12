@@ -1,0 +1,426 @@
+debconf: delaying package configuration, since apt-utils is not installed
+WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv
+name, driver_version
+NVIDIA RTX PRO 6000 Blackwell Server Edition, 620.73.04
+device NVIDIA RTX PRO 6000 Blackwell Server Edition
+
+(…)ion_pytorch_model.safetensors.index.json:   0%|          | 0.00/49.1k [00:00<?, ?B/s][A(…)ion_pytorch_model.safetensors.index.json: 100%|██████████| 49.1k/49.1k [00:00<00:00, 159MB/s]
+
+transformer/diffusion_pytorch_model-0000(…): reconstructing file:   0%|          |  0.00B / 9.97GB            [Atransformer/diffusion_pytorch_model-0000(…): downloading bytes:           |  0.00B            transformer/diffusion_pytorch_model-0000(…): downloading bytes: ▏         |  140MB, 9.09MB/s  
+transformer/diffusion_pytorch_model-0000(…): reconstructing file:   1%|          | 67.1MB / 9.97GB, 1.56MB/s  [Atransformer/diffusion_pytorch_model-0000(…): downloading bytes: ▋         |  698MB, 55.6MB/s  
+transformer/diffusion_pytorch_model-0000(…): reconstructing file:   8%|▊         |  805MB / 9.97GB, 55.9MB/s  [Atransformer/diffusion_pytorch_model-0000(…): downloading bytes: █▍        | 1.40GB,  116MB/s  
+transformer/diffusion_pytorch_model-0000(…): reconstructing file:  16%|█▌        | 1.61GB / 9.97GB,  111MB/s  [Atransformer/diffusion_pytorch_model-0000(…): downloading bytes: ██▎       | 2.36GB,  187MB/s  
+transformer/diffusion_pytorch_model-0000(…): reconstructing file:  27%|██▋       | 2.68GB / 9.97GB,  199MB/s  [Atransformer/diffusion_pytorch_model-0000(…): downloading bytes: ███▍      | 3.46GB,  264MB/s  
+transformer/diffusion_pytorch_model-0000(…): reconstructing file:  41%|████      | 4.09GB / 9.97GB,  301MB/s  [Atransformer/diffusion_pytorch_model-0000(…): downloading bytes: ████▋     | 4.67GB,  345MB/s  
+transformer/diffusion_pytorch_model-0000(…): reconstructing file:  52%|█████▏    | 5.23GB / 9.97GB,  377MB/s  [Atransformer/diffusion_pytorch_model-0000(…): downloading bytes: ██████▏   | 6.14GB,  433MB/s  
+transformer/diffusion_pytorch_model-0000(…): reconstructing file:  72%|███████▏  | 7.18GB / 9.97GB,  515MB/s  [Atransformer/diffusion_pytorch_model-0000(…): downloading bytes: ███████▊  | 7.81GB,  535MB/s  
+transformer/diffusion_pytorch_model-0000(…): reconstructing file:  91%|█████████ | 9.05GB / 9.97GB,  609MB/s  [Atransformer/diffusion_pytorch_model-0000(…): downloading bytes: ██████████| 8.62GB,  573MB/s  transformer/diffusion_pytorch_model-0000(…): downloading bytes: ██████████| 8.62GB,  573MB/s  
+transformer/diffusion_pytorch_model-0000(…): reconstructing file: 100%|██████████| 9.97GB / 9.97GB,  678MB/s  
+
+transformer/diffusion_pytorch_model-0000(…): reconstructing file:   0%|          |  0.00B / 8.60GB            [Atransformer/diffusion_pytorch_model-0000(…): downloading bytes:           |  0.00B            transformer/diffusion_pytorch_model-0000(…): downloading bytes: █▌        | 1.37GB,  108MB/s  
+transformer/diffusion_pytorch_model-0000(…): reconstructing file:  12%|█▏        | 1.07GB / 8.60GB, 39.2MB/s  [Atransformer/diffusion_pytorch_model-0000(…): downloading bytes: ████▏     | 3.57GB,  304MB/s  
+transformer/diffusion_pytorch_model-0000(…): reconstructing file:  46%|████▌     | 3.96GB / 8.60GB,  329MB/s  [Atransformer/diffusion_pytorch_model-0000(…): downloading bytes: ██████▊   | 5.83GB,  480MB/s  
+transformer/diffusion_pytorch_model-0000(…): reconstructing file:  72%|███████▏  | 6.17GB / 8.60GB,  427MB/s  [Atransformer/diffusion_pytorch_model-0000(…): downloading bytes: ██████████| 7.45GB,  595MB/s  transformer/diffusion_pytorch_model-0000(…): downloading bytes: ██████████| 7.45GB,  595MB/s  
+transformer/diffusion_pytorch_model-0000(…): reconstructing file: 100%|██████████| 8.60GB / 8.60GB,  707MB/s  
+
+vae/diffusion_pytorch_model.safetensors: reconstructing file:   0%|          |  0.00B /  168MB            [Avae/diffusion_pytorch_model.safetensors: downloading bytes:           |  0.00B            vae/diffusion_pytorch_model.safetensors: downloading bytes: ██████████|  146MB, 14.0MB/s  vae/diffusion_pytorch_model.safetensors: downloading bytes: ██████████|  146MB, 14.0MB/s  
+vae/diffusion_pytorch_model.safetensors: reconstructing file: 100%|██████████|  168MB /  168MB, 16.4MB/s  
+
+tokenizer_config.json:   0%|          | 0.00/694 [00:00<?, ?B/s][Atokenizer_config.json: 100%|██████████| 694/694 [00:00<00:00, 5.71MB/s]
+
+tokenizer/tokenizer.json: reconstructing file:   0%|          |  0.00B / 11.4MB            [Atokenizer/tokenizer.json: downloading bytes:           |  0.00B            tokenizer/tokenizer.json: downloading bytes: ██████████| 3.40MB,  338kB/s  tokenizer/tokenizer.json: downloading bytes: ██████████| 3.40MB,  338kB/s  
+tokenizer/tokenizer.json: reconstructing file: 100%|██████████| 11.4MB / 11.4MB, 1.14MB/s  
+
+chat_template.jinja:   0%|          | 0.00/5.29k [00:00<?, ?B/s][Achat_template.jinja: 100%|██████████| 5.29k/5.29k [00:00<00:00, 41.3MB/s]
+
+config.json:   0%|          | 0.00/1.53k [00:00<?, ?B/s][Aconfig.json: 100%|██████████| 1.53k/1.53k [00:00<00:00, 14.6MB/s]
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+
+text_encoder/model.safetensors: reconstructing file:   0%|          |  0.00B / 16.3GB            [Atext_encoder/model.safetensors: downloading bytes:           |  0.00B            
+text_encoder/model.safetensors: reconstructing file:   2%|▏         |  368MB / 16.3GB, 20.4MB/s  [Atext_encoder/model.safetensors: downloading bytes: ▏         |  354MB, 28.7MB/s  text_encoder/model.safetensors: downloading bytes: ▊         | 1.36GB, 91.2MB/s  
+text_encoder/model.safetensors: reconstructing file:   9%|▊         | 1.41GB / 16.3GB, 60.9MB/s  [Atext_encoder/model.safetensors: downloading bytes: ██▊       | 4.56GB,  382MB/s  
+text_encoder/model.safetensors: reconstructing file:  31%|███▏      | 5.13GB / 16.3GB,  407MB/s  [Atext_encoder/model.safetensors: downloading bytes: ████▊     | 7.94GB,  639MB/s  
+text_encoder/model.safetensors: reconstructing file:  47%|████▋     | 7.71GB / 16.3GB,  567MB/s  [Atext_encoder/model.safetensors: downloading bytes: ██████▉   | 11.2GB,  858MB/s  
+text_encoder/model.safetensors: reconstructing file:  71%|███████▏  | 11.6GB / 16.3GB,  866MB/s  [Atext_encoder/model.safetensors: downloading bytes: ████████▋ | 14.2GB, 1.05GB/s  text_encoder/model.safetensors: downloading bytes: ██████████| 14.2GB, 1.02GB/s  text_encoder/model.safetensors: downloading bytes: ██████████| 14.2GB, 1.02GB/s  
+text_encoder/model.safetensors: reconstructing file: 100%|██████████| 16.3GB / 16.3GB, 1.22GB/s  
+
+Loading weights:   0%|          | 0/749 [00:00<?, ?it/s][ALoading weights: 100%|██████████| 749/749 [00:00<00:00, 11563.53it/s]
+/code/src/ideogram4/pipeline_ideogram4_6.py:743: FutureWarning: `past_key_values` is deprecated and will be removed in version 5.40.0 for `create_causal_mask`. Use `cache` instead.
+  causal_mask = create_causal_mask(
+/opt/v/lib/python3.12/site-packages/transformers/modeling_layers.py:124: FutureWarning: `past_key_values` is deprecated and will be removed in version 5.40.0 for `Qwen3VLTextDecoderLayer.forward`. Use `cache` instead.
+  return forward(self, *args, **kwargs)
+/opt/v/lib/python3.12/site-packages/triton/knobs.py:504: UserWarning: TRITON_DEFAULT_FP_FUSION is unset: defaulting to FP fusion ENABLED for backward compatibility in Triton 3.9. The default will change to DISABLED in Triton 3.10; set TRITON_DEFAULT_FP_FUSION=1 to keep fusion enabled or =0 to adopt the new default early and silence this warning.
+  warn_once(FP_FUSION_DEFAULT_WARNING)
+/code/src/ideogram4/pipeline_ideogram4_6.py:743: FutureWarning: `past_key_values` is deprecated and will be removed in version 5.40.0 for `create_causal_mask`. Use `cache` instead.
+  causal_mask = create_causal_mask(
+/opt/v/lib/python3.12/site-packages/transformers/modeling_layers.py:124: FutureWarning: `past_key_values` is deprecated and will be removed in version 5.40.0 for `Qwen3VLTextDecoderLayer.forward`. Use `cache` instead.
+  return forward(self, *args, **kwargs)
+{"short": {"baseline_all_off": {"median_s": 4.692, "runs_s": [4.706, 4.692, 4.684], "peak_gb": 38.23, "max_pixel_diff_vs_baseline": 0}}}
+{"short": {"only_truncate_llm_encode": {"median_s": 4.407, "runs_s": [4.406, 4.408, 4.407], "peak_gb": 38.23, "max_pixel_diff_vs_baseline": 169}}}
+{"short": {"only_precompute_llm_cond": {"median_s": 4.617, "runs_s": [4.617, 4.616, 4.618], "peak_gb": 38.71, "max_pixel_diff_vs_baseline": 0}}}
+{"short": {"only_precompute_rotary": {"median_s": 4.69, "runs_s": [4.689, 4.69, 4.69], "peak_gb": 38.24, "max_pixel_diff_vs_baseline": 0}}}
+{"short": {"only_elide_uniform_attn_mask": {"median_s": 3.539, "runs_s": [3.536, 3.539, 3.539], "peak_gb": 38.23, "max_pixel_diff_vs_baseline": 168}}}
+{"short": {"only_llm_features_param_dtype": {"median_s": 4.683, "runs_s": [4.682, 4.683, 4.683], "peak_gb": 37.8, "max_pixel_diff_vs_baseline": 0}}}
+{"short": {"only_precomputed_timesteps": {"median_s": 4.687, "runs_s": [4.687, 4.687, 4.688], "peak_gb": 38.23, "max_pixel_diff_vs_baseline": 0}}}
+{"short": {"only_inference_mode_call": {"median_s": 4.7, "runs_s": [4.701, 4.7, 4.699], "peak_gb": 38.23, "max_pixel_diff_vs_baseline": 0}}}
+{"short": {"all_on": {"median_s": 3.186, "runs_s": [3.185, 3.186, 3.188], "peak_gb": 38.28, "max_pixel_diff_vs_baseline": 64}}}
+USDT:2026-12-12 11:29:15 1437:1437 SyncActivityProfilerHandler.cpp:39] profiler_start
+USDT:2026-12-12 11:29:20 1437:1437 SyncActivityProfilerHandler.cpp:46] profiler_stop
+
+=== PROFILE short baseline ===
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+                                                   Name    Self CPU %      Self CPU   CPU total %     CPU total  CPU time avg     Self CUDA   Self CUDA %    CUDA total  CUDA time avg    # of Calls  
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+                                           aten::linear         0.11%       5.179ms         5.14%     236.817ms      84.699us       0.000us         0.00%        2.325s     831.675us          2796  
+                                           aten::matmul         0.15%       6.744ms         4.32%     199.025ms      86.382us       0.000us         0.00%        2.258s     979.911us          2304  
+                                               aten::mm         0.79%      36.547ms         4.04%     186.055ms      81.176us        2.258s        48.12%        2.258s     985.018us          2292  
+                     aten::scaled_dot_product_attention         0.15%       6.712ms        11.22%     516.758ms       1.161ms       0.000us         0.00%        1.715s       3.854ms           445  
+          aten::_scaled_dot_product_efficient_attention         0.06%       2.707ms         0.62%      28.607ms      64.285us       0.000us         0.00%        1.689s       3.796ms           445  
+                     aten::_efficient_attention_forward         0.12%       5.574ms         0.52%      24.117ms      54.195us        1.689s        35.99%        1.689s       3.796ms           445  
+fmha_cutlassF_bf16_aligned_32x128_gmem_sm80(PyTorchM...         0.00%       0.000us         0.00%       0.000us       0.000us        1.578s        33.64%        1.578s       3.859ms           409  
+nvjet_sm120_tst_mma_128x256x64_2_64x64x64_tmaAB_alig...         0.00%       0.000us         0.00%       0.000us       0.000us        1.550s        33.03%        1.550s       1.196ms          1296  
+nvjet_sm120_tst_mma_128x160x64_2_64x40x64_tmaAB_alig...         0.00%       0.000us         0.00%       0.000us       0.000us     701.470ms        14.95%     701.470ms     759.166us           924  
+                                              aten::mul         0.62%      28.597ms         4.42%     203.732ms      47.040us     221.208ms         4.71%     221.208ms      51.075us          4331  
+                                         aten::rms_norm         0.17%       7.867ms         4.65%     214.328ms      87.125us       0.000us         0.00%     129.196ms      52.519us          2460  
+                                  aten::_fused_rms_norm         0.42%      19.334ms         4.48%     206.461ms      83.927us      84.275ms         1.80%     129.196ms      52.519us          2460  
+void at::native::elementwise_kernel<128, 4, at::nati...         0.00%       0.000us         0.00%       0.000us       0.000us     128.316ms         2.73%     128.316ms      35.281us          3637  
+fmha_cutlassF_bf16_aligned_64x128_rf_sm80(PyTorchMem...         0.00%       0.000us         0.00%       0.000us       0.000us     110.279ms         2.35%     110.279ms       3.063ms            36  
+void at::native::vectorized_elementwise_kernel<4, at...         0.00%       0.000us         0.00%       0.000us       0.000us      87.303ms         1.86%      87.303ms     184.572us           473  
+void at::native::(anonymous namespace)::vectorized_l...         0.00%       0.000us         0.00%       0.000us       0.000us      84.275ms         1.80%      84.275ms      34.258us          2460  
+                                              aten::add         0.39%      17.853ms         1.32%      60.789ms      21.314us      83.645ms         1.78%      83.645ms      29.329us          2852  
+                                            aten::copy_         0.20%       9.137ms         6.16%     283.529ms     149.540us      74.501ms         1.59%      74.501ms      39.294us          1896  
+                                            aten::addmm         0.22%      10.266ms         0.59%      27.024ms      53.620us      67.701ms         1.44%      67.701ms     134.328us           504  
+void cutlass::Kernel2<cutlass_80_tensorop_bf16_s1681...         0.00%       0.000us         0.00%       0.000us       0.000us      58.063ms         1.24%      58.063ms       1.613ms            36  
+void at::native::elementwise_kernel<128, 4, at::nati...         0.00%       0.000us         0.00%       0.000us       0.000us      57.195ms         1.22%      57.195ms      42.940us          1332  
+                                              aten::cat         0.18%       8.142ms         0.77%      35.354ms      38.056us      55.304ms         1.18%      55.304ms      59.530us           929  
+void at::native::(anonymous namespace)::CatArrayBatc...         0.00%       0.000us         0.00%       0.000us       0.000us      54.623ms         1.16%      54.623ms      61.512us           888  
+void at::native::elementwise_kernel<128, 4, at::nati...         0.00%       0.000us         0.00%       0.000us       0.000us      49.832ms         1.06%      49.832ms      53.640us           929  
+                                            aten::clone         0.04%       1.921ms         0.39%      18.001ms      19.803us       0.000us         0.00%      47.980ms      52.783us           909  
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+Self CPU time total: 4.605s
+Self CUDA time total: 4.692s
+
+USDT:2026-12-12 11:29:28 1437:1437 SyncActivityProfilerHandler.cpp:39] profiler_start
+USDT:2026-12-12 11:29:32 1437:1437 SyncActivityProfilerHandler.cpp:46] profiler_stop
+
+=== PROFILE short all_on ===
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+                                                   Name    Self CPU %      Self CPU   CPU total %     CPU total  CPU time avg     Self CUDA   Self CUDA %    CUDA total  CUDA time avg    # of Calls  
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+                                           aten::linear         0.14%       4.483ms         4.06%     126.676ms      45.485us       0.000us         0.00%        2.169s     778.860us          2785  
+                                           aten::matmul         0.17%       5.180ms         1.71%      53.420ms      23.297us       0.000us         0.00%        2.153s     939.137us          2293  
+                                               aten::mm         1.04%      32.492ms         1.46%      45.496ms      19.850us        2.153s        67.94%        2.153s     939.545us          2292  
+nvjet_sm120_tst_mma_128x256x64_2_64x64x64_tmaAB_alig...         0.00%       0.000us         0.00%       0.000us       0.000us        1.492s        47.07%        1.492s       1.219ms          1224  
+nvjet_sm120_tst_mma_128x160x64_2_64x40x64_tmaAB_alig...         0.00%       0.000us         0.00%       0.000us       0.000us     650.630ms        20.53%     650.630ms     797.341us           816  
+                     aten::scaled_dot_product_attention         0.10%       3.145ms         2.04%      63.672ms     143.084us       0.000us         0.00%     427.532ms     960.745us           445  
+              aten::_scaled_dot_product_flash_attention         0.06%       1.851ms         1.89%      59.061ms     133.020us       0.000us         0.00%     421.738ms     949.861us           444  
+                         aten::_flash_attention_forward         0.18%       5.527ms         1.78%      55.607ms     125.240us     421.738ms        13.31%     421.738ms     949.861us           444  
+void pytorch_flash::flash_fwd_kernel<Flash_fwd_kerne...         0.00%       0.000us         0.00%       0.000us       0.000us     421.465ms        13.30%     421.465ms       1.033ms           408  
+                                              aten::mul         0.82%      25.537ms         3.83%     119.519ms      27.886us     195.951ms         6.18%     195.951ms      45.719us          4286  
+                                         aten::rms_norm         0.22%       6.801ms         3.38%     105.365ms      43.024us       0.000us         0.00%     119.648ms      48.856us          2449  
+                                  aten::_fused_rms_norm         0.53%      16.572ms         3.16%      98.564ms      40.247us      74.915ms         2.36%     119.648ms      48.856us          2449  
+void at::native::elementwise_kernel<128, 4, at::nati...         0.00%       0.000us         0.00%       0.000us       0.000us     114.226ms         3.60%     114.226ms      31.598us          3615  
+void at::native::vectorized_elementwise_kernel<4, at...         0.00%       0.000us         0.00%       0.000us       0.000us      81.449ms         2.57%      81.449ms     172.197us           473  
+                                              aten::add         0.52%      16.177ms         2.87%      89.499ms      31.659us      79.634ms         2.51%      79.634ms      28.169us          2827  
+void at::native::(anonymous namespace)::vectorized_l...         0.00%       0.000us         0.00%       0.000us       0.000us      74.915ms         2.36%      74.915ms      30.590us          2449  
+                                              aten::cat         0.21%       6.602ms         0.40%      12.482ms      13.597us      51.924ms         1.64%      51.924ms      56.562us           918  
+void at::native::(anonymous namespace)::CatArrayBatc...         0.00%       0.000us         0.00%       0.000us       0.000us      51.857ms         1.64%      51.857ms      58.398us           888  
+void at::native::elementwise_kernel<128, 4, at::nati...         0.00%       0.000us         0.00%       0.000us       0.000us      48.294ms         1.52%      48.294ms      51.985us           929  
+                                            aten::copy_         0.19%       5.999ms         7.69%     239.825ms     187.364us      47.328ms         1.49%      47.328ms      36.975us          1280  
+                                           aten::conv2d         0.00%      39.551us         1.23%      38.481ms     962.018us       0.000us         0.00%      45.972ms       1.149ms            40  
+                                      aten::convolution         0.00%      47.181us         1.23%      38.441ms     961.030us       0.000us         0.00%      45.972ms       1.149ms            40  
+                                     aten::_convolution         0.01%     220.782us         1.23%      38.394ms     959.850us       0.000us         0.00%      45.972ms       1.149ms            40  
+                                            aten::clone         0.04%       1.273ms         0.47%      14.789ms      17.947us       0.000us         0.00%      44.762ms      54.322us           824  
+                                       aten::contiguous         0.02%     582.587us         0.49%      15.320ms      18.660us       0.000us         0.00%      44.758ms      54.517us           821  
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+Self CPU time total: 3.118s
+Self CUDA time total: 3.170s
+
+{"medium": {"baseline_all_off": {"median_s": 4.715, "runs_s": [4.715, 4.715, 4.715], "peak_gb": 38.24, "max_pixel_diff_vs_baseline": 0}}}
+{"medium": {"only_truncate_llm_encode": {"median_s": 4.439, "runs_s": [4.441, 4.439, 4.439], "peak_gb": 38.24, "max_pixel_diff_vs_baseline": 214}}}
+{"medium": {"only_precompute_llm_cond": {"median_s": 4.643, "runs_s": [4.645, 4.643, 4.643], "peak_gb": 38.72, "max_pixel_diff_vs_baseline": 0}}}
+{"medium": {"only_precompute_rotary": {"median_s": 4.714, "runs_s": [4.714, 4.713, 4.714], "peak_gb": 38.25, "max_pixel_diff_vs_baseline": 0}}}
+{"medium": {"only_elide_uniform_attn_mask": {"median_s": 3.561, "runs_s": [3.559, 3.561, 3.562], "peak_gb": 38.24, "max_pixel_diff_vs_baseline": 226}}}
+{"medium": {"only_llm_features_param_dtype": {"median_s": 4.706, "runs_s": [4.706, 4.706, 4.705], "peak_gb": 37.8, "max_pixel_diff_vs_baseline": 0}}}
+{"medium": {"only_precomputed_timesteps": {"median_s": 4.71, "runs_s": [4.71, 4.71, 4.71], "peak_gb": 38.24, "max_pixel_diff_vs_baseline": 0}}}
+{"medium": {"only_inference_mode_call": {"median_s": 4.723, "runs_s": [4.722, 4.723, 4.723], "peak_gb": 38.24, "max_pixel_diff_vs_baseline": 0}}}
+{"medium": {"all_on": {"median_s": 3.208, "runs_s": [3.206, 3.208, 3.208], "peak_gb": 38.28, "max_pixel_diff_vs_baseline": 223}}}
+USDT:2026-12-12 11:32:19 1437:1437 SyncActivityProfilerHandler.cpp:39] profiler_start
+USDT:2026-12-12 11:32:24 1437:1437 SyncActivityProfilerHandler.cpp:46] profiler_stop
+
+=== PROFILE medium baseline ===
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+                                                   Name    Self CPU %      Self CPU   CPU total %     CPU total  CPU time avg     Self CUDA   Self CUDA %    CUDA total  CUDA time avg    # of Calls  
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+                                           aten::linear         0.11%       5.230ms         5.12%     236.561ms      84.607us       0.000us         0.00%        2.328s     832.609us          2796  
+                                           aten::matmul         0.14%       6.502ms         4.30%     198.912ms      86.333us       0.000us         0.00%        2.260s     981.011us          2304  
+                                               aten::mm         0.80%      36.925ms         4.02%     185.974ms      81.141us        2.260s        47.94%        2.260s     986.124us          2292  
+                     aten::scaled_dot_product_attention         0.14%       6.658ms        11.26%     520.387ms       1.169ms       0.000us         0.00%        1.730s       3.889ms           445  
+          aten::_scaled_dot_product_efficient_attention         0.06%       2.594ms         0.61%      28.429ms      63.885us       0.000us         0.00%        1.704s       3.829ms           445  
+                     aten::_efficient_attention_forward         0.12%       5.527ms         0.52%      24.144ms      54.257us        1.704s        36.14%        1.704s       3.829ms           445  
+fmha_cutlassF_bf16_aligned_32x128_gmem_sm80(PyTorchM...         0.00%       0.000us         0.00%       0.000us       0.000us        1.592s        33.77%        1.592s       3.893ms           409  
+nvjet_sm120_tst_mma_128x256x64_2_64x64x64_tmaAB_alig...         0.00%       0.000us         0.00%       0.000us       0.000us        1.550s        32.87%        1.550s       1.196ms          1296  
+nvjet_sm120_tst_mma_128x160x64_2_64x40x64_tmaAB_alig...         0.00%       0.000us         0.00%       0.000us       0.000us     703.858ms        14.93%     703.858ms     761.751us           924  
+                                              aten::mul         0.62%      28.802ms         4.45%     205.577ms      47.466us     223.463ms         4.74%     223.463ms      51.596us          4331  
+                                         aten::rms_norm         0.17%       7.869ms         4.68%     216.309ms      87.930us       0.000us         0.00%     129.910ms      52.809us          2460  
+                                  aten::_fused_rms_norm         0.42%      19.330ms         4.51%     208.439ms      84.731us      84.905ms         1.80%     129.910ms      52.809us          2460  
+void at::native::elementwise_kernel<128, 4, at::nati...         0.00%       0.000us         0.00%       0.000us       0.000us     129.647ms         2.75%     129.647ms      35.647us          3637  
+fmha_cutlassF_bf16_aligned_64x128_rf_sm80(PyTorchMem...         0.00%       0.000us         0.00%       0.000us       0.000us     111.287ms         2.36%     111.287ms       3.091ms            36  
+void at::native::vectorized_elementwise_kernel<4, at...         0.00%       0.000us         0.00%       0.000us       0.000us      87.931ms         1.87%      87.931ms     185.901us           473  
+                                              aten::add         0.39%      17.816ms         1.36%      62.867ms      22.043us      84.970ms         1.80%      84.970ms      29.793us          2852  
+void at::native::(anonymous namespace)::vectorized_l...         0.00%       0.000us         0.00%       0.000us       0.000us      84.905ms         1.80%      84.905ms      34.514us          2460  
+                                            aten::copy_         0.20%       9.202ms         6.10%     281.810ms     148.634us      74.726ms         1.59%      74.726ms      39.412us          1896  
+                                            aten::addmm         0.22%      10.164ms         0.58%      26.900ms      53.372us      67.778ms         1.44%      67.778ms     134.481us           504  
+void cutlass::Kernel2<cutlass_80_tensorop_bf16_s1681...         0.00%       0.000us         0.00%       0.000us       0.000us      58.084ms         1.23%      58.084ms       1.613ms            36  
+void at::native::elementwise_kernel<128, 4, at::nati...         0.00%       0.000us         0.00%       0.000us       0.000us      57.466ms         1.22%      57.466ms      43.143us          1332  
+                                              aten::cat         0.17%       7.976ms         0.69%      31.842ms      34.276us      55.503ms         1.18%      55.503ms      59.745us           929  
+void at::native::(anonymous namespace)::CatArrayBatc...         0.00%       0.000us         0.00%       0.000us       0.000us      54.815ms         1.16%      54.815ms      61.729us           888  
+void at::native::elementwise_kernel<128, 4, at::nati...         0.00%       0.000us         0.00%       0.000us       0.000us      50.811ms         1.08%      50.811ms      54.694us           929  
+                                            aten::clone         0.05%       2.108ms         0.40%      18.373ms      20.212us       0.000us         0.00%      48.090ms      52.904us           909  
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+Self CPU time total: 4.623s
+Self CUDA time total: 4.715s
+
+USDT:2026-12-12 11:32:33 1437:1437 SyncActivityProfilerHandler.cpp:39] profiler_start
+USDT:2026-12-12 11:32:37 1437:1437 SyncActivityProfilerHandler.cpp:46] profiler_stop
+
+=== PROFILE medium all_on ===
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+                                                   Name    Self CPU %      Self CPU   CPU total %     CPU total  CPU time avg     Self CUDA   Self CUDA %    CUDA total  CUDA time avg    # of Calls  
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+                                           aten::linear         0.14%       4.367ms         4.15%     130.024ms      46.687us       0.000us         0.00%        2.172s     779.877us          2785  
+                                           aten::matmul         0.17%       5.169ms         1.70%      53.163ms      23.185us       0.000us         0.00%        2.156s     940.327us          2293  
+                                               aten::mm         1.03%      32.163ms         1.45%      45.249ms      19.742us        2.156s        67.82%        2.156s     940.735us          2292  
+nvjet_sm120_tst_mma_128x256x64_2_64x64x64_tmaAB_alig...         0.00%       0.000us         0.00%       0.000us       0.000us        1.493s        46.95%        1.493s       1.220ms          1224  
+nvjet_sm120_tst_mma_128x160x64_2_64x40x64_tmaAB_alig...         0.00%       0.000us         0.00%       0.000us       0.000us     652.311ms        20.52%     652.311ms     799.401us           816  
+                     aten::scaled_dot_product_attention         0.10%       3.108ms         2.00%      62.435ms     140.304us       0.000us         0.00%     429.288ms     964.692us           445  
+              aten::_scaled_dot_product_flash_attention         0.06%       1.831ms         1.85%      57.858ms     130.312us       0.000us         0.00%     423.493ms     953.812us           444  
+                         aten::_flash_attention_forward         0.14%       4.390ms         1.74%      54.454ms     122.644us     423.493ms        13.32%     423.493ms     953.812us           444  
+void pytorch_flash::flash_fwd_kernel<Flash_fwd_kerne...         0.00%       0.000us         0.00%       0.000us       0.000us     423.211ms        13.31%     423.211ms       1.037ms           408  
+                                              aten::mul         0.82%      25.586ms         3.84%     120.169ms      28.038us     198.131ms         6.23%     198.131ms      46.227us          4286  
+                                         aten::rms_norm         0.22%       6.811ms         3.36%     105.236ms      42.971us       0.000us         0.00%     120.523ms      49.213us          2449  
+                                  aten::_fused_rms_norm         0.53%      16.515ms         3.15%      98.425ms      40.190us      75.540ms         2.38%     120.523ms      49.213us          2449  
+void at::native::elementwise_kernel<128, 4, at::nati...         0.00%       0.000us         0.00%       0.000us       0.000us     115.498ms         3.63%     115.498ms      31.950us          3615  
+void at::native::vectorized_elementwise_kernel<4, at...         0.00%       0.000us         0.00%       0.000us       0.000us      82.323ms         2.59%      82.323ms     174.045us           473  
+                                              aten::add         0.52%      16.183ms         2.87%      89.787ms      31.761us      80.385ms         2.53%      80.385ms      28.435us          2827  
+void at::native::(anonymous namespace)::vectorized_l...         0.00%       0.000us         0.00%       0.000us       0.000us      75.540ms         2.38%      75.540ms      30.845us          2449  
+                                              aten::cat         0.21%       6.583ms         0.40%      12.504ms      13.621us      52.418ms         1.65%      52.418ms      57.100us           918  
+void at::native::(anonymous namespace)::CatArrayBatc...         0.00%       0.000us         0.00%       0.000us       0.000us      52.324ms         1.65%      52.324ms      58.923us           888  
+void at::native::elementwise_kernel<128, 4, at::nati...         0.00%       0.000us         0.00%       0.000us       0.000us      48.816ms         1.54%      48.816ms      52.547us           929  
+                                            aten::copy_         0.19%       6.019ms         7.71%     241.259ms     188.484us      47.614ms         1.50%      47.614ms      37.198us          1280  
+                                           aten::conv2d         0.00%      38.696us         1.24%      38.648ms     966.194us       0.000us         0.00%      46.054ms       1.151ms            40  
+                                      aten::convolution         0.00%      48.608us         1.23%      38.609ms     965.227us       0.000us         0.00%      46.054ms       1.151ms            40  
+                                     aten::_convolution         0.01%     239.037us         1.23%      38.560ms     964.012us       0.000us         0.00%      46.054ms       1.151ms            40  
+                                            aten::clone         0.04%       1.232ms         0.47%      14.663ms      17.794us       0.000us         0.00%      45.012ms      54.626us           824  
+                                       aten::contiguous         0.02%     583.051us         0.49%      15.199ms      18.513us       0.000us         0.00%      45.009ms      54.822us           821  
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+Self CPU time total: 3.129s
+Self CUDA time total: 3.179s
+
+
+=== SUMMARY_JSON ===
+{
+  "short": {
+    "baseline_all_off": {
+      "median_s": 4.692,
+      "runs_s": [
+        4.706,
+        4.692,
+        4.684
+      ],
+      "peak_gb": 38.23,
+      "max_pixel_diff_vs_baseline": 0,
+      "speedup_vs_baseline": 1.0
+    },
+    "only_truncate_llm_encode": {
+      "median_s": 4.407,
+      "runs_s": [
+        4.406,
+        4.408,
+        4.407
+      ],
+      "peak_gb": 38.23,
+      "max_pixel_diff_vs_baseline": 169,
+      "speedup_vs_baseline": 1.0647
+    },
+    "only_precompute_llm_cond": {
+      "median_s": 4.617,
+      "runs_s": [
+        4.617,
+        4.616,
+        4.618
+      ],
+      "peak_gb": 38.71,
+      "max_pixel_diff_vs_baseline": 0,
+      "speedup_vs_baseline": 1.0162
+    },
+    "only_precompute_rotary": {
+      "median_s": 4.69,
+      "runs_s": [
+        4.689,
+        4.69,
+        4.69
+      ],
+      "peak_gb": 38.24,
+      "max_pixel_diff_vs_baseline": 0,
+      "speedup_vs_baseline": 1.0004
+    },
+    "only_elide_uniform_attn_mask": {
+      "median_s": 3.539,
+      "runs_s": [
+        3.536,
+        3.539,
+        3.539
+      ],
+      "peak_gb": 38.23,
+      "max_pixel_diff_vs_baseline": 168,
+      "speedup_vs_baseline": 1.3258
+    },
+    "only_llm_features_param_dtype": {
+      "median_s": 4.683,
+      "runs_s": [
+        4.682,
+        4.683,
+        4.683
+      ],
+      "peak_gb": 37.8,
+      "max_pixel_diff_vs_baseline": 0,
+      "speedup_vs_baseline": 1.0019
+    },
+    "only_precomputed_timesteps": {
+      "median_s": 4.687,
+      "runs_s": [
+        4.687,
+        4.687,
+        4.688
+      ],
+      "peak_gb": 38.23,
+      "max_pixel_diff_vs_baseline": 0,
+      "speedup_vs_baseline": 1.0011
+    },
+    "only_inference_mode_call": {
+      "median_s": 4.7,
+      "runs_s": [
+        4.701,
+        4.7,
+        4.699
+      ],
+      "peak_gb": 38.23,
+      "max_pixel_diff_vs_baseline": 0,
+      "speedup_vs_baseline": 0.9983
+    },
+    "all_on": {
+      "median_s": 3.186,
+      "runs_s": [
+        3.185,
+        3.186,
+        3.188
+      ],
+      "peak_gb": 38.28,
+      "max_pixel_diff_vs_baseline": 64,
+      "speedup_vs_baseline": 1.4727
+    }
+  },
+  "medium": {
+    "baseline_all_off": {
+      "median_s": 4.715,
+      "runs_s": [
+        4.715,
+        4.715,
+        4.715
+      ],
+      "peak_gb": 38.24,
+      "max_pixel_diff_vs_baseline": 0,
+      "speedup_vs_baseline": 1.0
+    },
+    "only_truncate_llm_encode": {
+      "median_s": 4.439,
+      "runs_s": [
+        4.441,
+        4.439,
+        4.439
+      ],
+      "peak_gb": 38.24,
+      "max_pixel_diff_vs_baseline": 214,
+      "speedup_vs_baseline": 1.0622
+    },
+    "only_precompute_llm_cond": {
+      "median_s": 4.643,
+      "runs_s": [
+        4.645,
+        4.643,
+        4.643
+      ],
+      "peak_gb": 38.72,
+      "max_pixel_diff_vs_baseline": 0,
+      "speedup_vs_baseline": 1.0155
+    },
+    "only_precompute_rotary": {
+      "median_s": 4.714,
+      "runs_s": [
+        4.714,
+        4.713,
+        4.714
+      ],
+      "peak_gb": 38.25,
+      "max_pixel_diff_vs_baseline": 0,
+      "speedup_vs_baseline": 1.0002
+    },
+    "only_elide_uniform_attn_mask": {
+      "median_s": 3.561,
+      "runs_s": [
+        3.559,
+        3.561,
+        3.562
+      ],
+      "peak_gb": 38.24,
+      "max_pixel_diff_vs_baseline": 226,
+      "speedup_vs_baseline": 1.3241
+    },
+    "only_llm_features_param_dtype": {
+      "median_s": 4.706,
+      "runs_s": [
+        4.706,
+        4.706,
+        4.705
+      ],
+      "peak_gb": 37.8,
+      "max_pixel_diff_vs_baseline": 0,
+      "speedup_vs_baseline": 1.0019
+    },
+    "only_precomputed_timesteps": {
+      "median_s": 4.71,
+      "runs_s": [
+        4.71,
+        4.71,
+        4.71
+      ],
+      "peak_gb": 38.24,
+      "max_pixel_diff_vs_baseline": 0,
+      "speedup_vs_baseline": 1.0011
+    },
+    "only_inference_mode_call": {
+      "median_s": 4.723,
+      "runs_s": [
+        4.722,
+        4.723,
+        4.723
+      ],
+      "peak_gb": 38.24,
+      "max_pixel_diff_vs_baseline": 0,
+      "speedup_vs_baseline": 0.9983
+    },
+    "all_on": {
+      "median_s": 3.208,
+      "runs_s": [
+        3.206,
+        3.208,
+        3.208
+      ],
+      "peak_gb": 38.28,
+      "max_pixel_diff_vs_baseline": 223,
+      "speedup_vs_baseline": 1.4698
+    }
+  }
+}
+Hint: If the job is still running, use `hf jobs logs -f OnePunchMonk101010/6b1d2ed483f78225c4a0fdb1` to stream new logs until it completes.
