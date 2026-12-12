@@ -26,13 +26,13 @@ It is not the upstream project. Upstream lives at https://github.com/ideogram-os
 | Equality tests | `tests/test_fast_path_flags.py` |
 | Benchmarks | `bench/bench.py`, `bench/bench_fidelity.py`, `bench/qualitative.py`, `bench/eval_detailed.py` |
 | Charts | `bench/make_charts.py`, `bench/make_qualitative_grid.py`, `bench/make_lossy_crops.py`, `bench/make_eval_grid.py` |
-| Results | `docs/OPTIMISATIONS.md`, `results/` |
+| Results | `docs/RESULTS_QUANT.md`, `docs/RESULTS_QUAL.md`, `results/` |
 
 ## Before changing numbers
 
 - Re-run the relevant test or job. Do not carry numbers forward from memory.
 - Check the hardware line of the result.
-- Update `docs/OPTIMISATIONS.md` and the README table together.
+- Update `docs/RESULTS_QUANT.md` or `docs/RESULTS_QUAL.md` and the README table together.
 
 ## Running tests
 

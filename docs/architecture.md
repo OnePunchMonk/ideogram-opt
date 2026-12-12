@@ -1,4 +1,4 @@
-> Status note: this document was written before GPU measurement. Where it says "exact" for W1 or W4, the GPU results in `docs/OPTIMISATIONS.md` take precedence.
+> Status note: this document was written before GPU measurement. Where it says "exact" for W1 or W4, the GPU results in `docs/RESULTS_QUANT.md` and `docs/RESULTS_QUAL.md` take precedence.
 
 # Ideogram-4.6-dev: transformer and sampler architecture (source-verified)
 
@@ -209,7 +209,7 @@ Notes:
 
 W1 and W2 looked like the cleanest candidates. W2 is lossless on the GPU (measured). W1 is not:
 it changes the image on the GPU, and its cause is not yet isolated. Status per item is in
-`docs/OPTIMISATIONS.md`.
+`docs/RESULTS_QUANT.md` and `docs/RESULTS_QUAL.md`.
 
 ---
 

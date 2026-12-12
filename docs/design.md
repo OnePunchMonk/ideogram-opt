@@ -48,7 +48,7 @@ text encoder pass (about 6%). The VAE decoder is measured separately, not modell
 Each optimisation is labelled by its measured effect on the output: "lossless" (max pixel diff 0),
 "near-lossless" (at most 1 level), or "lossy". The label describes the trade-off; it is not a pass or fail gate.
 Every lossy flag ships with a fidelity report (mean diff, PSNR, pixels changed), so the trade-off is explicit.
-See `docs/OPTIMISATIONS.md` for each flag's class and evidence.
+See `docs/RESULTS_QUANT.md` and `docs/RESULTS_QUAL.md` for each flag.s evidence.
 
 ## 6. Risks
 - GPU kernel choice can change with masks and shapes, so CPU tests do not prove GPU
