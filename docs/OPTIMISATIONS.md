@@ -91,4 +91,4 @@ Eight 60–100 word prompts, baseline vs each config. Job `6b1d3c2283f78225c4a12
 | menu_board | 19.9 | 22.6 | 22.2 | 96.5 |
 | interior_detail | 25.1 | 25.4 | 25.3 | 96.6 |
 
-Lossless-only is exact (max diff 0) on all eight prompts. Lettering and layout survive the lossy configs on shopfront, recipe card and poster (`docs/diagrams/eval_text_grid.png`). The chalkboard sign is illegible in every config, baseline included. The poster checkerboard background also appears in baseline, so it is a model artifact. PSNR overstates the change on flat-colour art.
+Lossless-only is exact (max diff 0) on all eight prompts. Lettering and layout survive the lossy configs on every prompt (`docs/diagrams/eval_grid_1.png`, `eval_grid_2.png`). The chalkboard sign is illegible in every config, baseline included. The poster checkerboard background also appears in baseline, so it is a model artifact. PSNR overstates the change on flat-colour art.
