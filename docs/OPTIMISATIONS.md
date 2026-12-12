@@ -184,3 +184,39 @@ Flag `fp8_linear` (default off). Rowwise dynamic W8A8 via `torch._scaled_mm` for
 | poster | 1 | 216 | 7.77 | 20.5 |
 
 Median time: 4.705 s baseline, 4.765 s FP8, so 0.987×. FP8 is slower and changes the output more than W1 or W4, so it stays off.
+
+## Integrated branch, W1 feature check, FP8 GEMM, magic prompt (RTX PRO 6000, bf16, 1024², seed 0)
+
+Job `6b1d6db383f78225c4a185d7`, log `results/gpu_round_log.txt`, script `bench/gpu_round.py`. Integrated code is branch `integrate-opts`.
+
+**W1 feature-level check.** Text features at the 19 LLM positions, full run vs truncated run:
+
+| Quantity | Value |
+|---|---:|
+| Max abs difference | 16.0 |
+| Mean abs difference | 0.035 |
+| Largest feature magnitude | 13,824 |
+| Max difference relative to largest feature | 0.12% |
+
+That is about one bf16 rounding step relative to the largest feature. Truncation is equivalent up to bf16 rounding, so W1 does not look like a logic error. The sampler then amplifies that rounding into the visible pixel changes seen in the tables above.
+
+**Integrated flags, against the reference (4.718 s):**
+
+| Config | Median (s) | Speedup | Max diff | Pixels changed % |
+|---|---:|---:|---:|---:|
+| reference | 4.718 | 1.000× | 0 | 0 |
+| `compile_transformer` | 4.336 | 1.088× | 156 | 97.8 |
+| `cuda_graphs` | 4.677 | 1.009× | 0 | 0 |
+| `sdpa_backend=flash` + elide | 3.501 | 1.348× | 168 | 66.6 |
+| `fp8_linear` | 4.737 | 0.996× | 175 | 98.9 |
+
+**FP8 GEMM microbenchmark**, shape 4196 × 4608 × 12288 (median of 20):
+
+| Kernel | Time (ms) | Speedup |
+|---|---:|---:|
+| bf16 | 1.177 | 1.000× |
+| FP8 rowwise (`torch._scaled_mm`) | 0.658 | 1.789× |
+
+The GEMM alone is 1.8× faster in FP8, but the end-to-end FP8 run is not faster. The likely cause is the per-call activation cast and scaling, which the microbenchmark leaves out. This is an inference, not measured.
+
+**Magic prompt (Gemini Flash via OpenRouter), 16 calls over 8 detailed prompts:** median 5.37 s, range 4.44 to 7.83 s. Results in `results/magic_prompt_timing.json`.

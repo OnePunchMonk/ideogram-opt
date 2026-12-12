@@ -1,0 +1,107 @@
+{
+  "summary": {
+    "calls": 16,
+    "median_s": 5.37,
+    "min_s": 4.44,
+    "max_s": 7.83,
+    "model": "GeminiFlashMagicPromptV1 (OpenRouter)"
+  },
+  "rows": [
+    {
+      "rep": 0,
+      "prompt": 0,
+      "seconds": 6.88,
+      "output_chars": 1807
+    },
+    {
+      "rep": 0,
+      "prompt": 1,
+      "seconds": 5.41,
+      "output_chars": 1247
+    },
+    {
+      "rep": 0,
+      "prompt": 2,
+      "seconds": 4.99,
+      "output_chars": 1202
+    },
+    {
+      "rep": 0,
+      "prompt": 3,
+      "seconds": 4.71,
+      "output_chars": 1511
+    },
+    {
+      "rep": 0,
+      "prompt": 4,
+      "seconds": 5.33,
+      "output_chars": 1022
+    },
+    {
+      "rep": 0,
+      "prompt": 5,
+      "seconds": 7.83,
+      "output_chars": 1579
+    },
+    {
+      "rep": 0,
+      "prompt": 6,
+      "seconds": 7.66,
+      "output_chars": 1762
+    },
+    {
+      "rep": 0,
+      "prompt": 7,
+      "seconds": 4.98,
+      "output_chars": 1451
+    },
+    {
+      "rep": 1,
+      "prompt": 0,
+      "seconds": 6.39,
+      "output_chars": 1562
+    },
+    {
+      "rep": 1,
+      "prompt": 1,
+      "seconds": 5.43,
+      "output_chars": 1084
+    },
+    {
+      "rep": 1,
+      "prompt": 2,
+      "seconds": 5.55,
+      "output_chars": 940
+    },
+    {
+      "rep": 1,
+      "prompt": 3,
+      "seconds": 4.44,
+      "output_chars": 1337
+    },
+    {
+      "rep": 1,
+      "prompt": 4,
+      "seconds": 4.5,
+      "output_chars": 1036
+    },
+    {
+      "rep": 1,
+      "prompt": 5,
+      "seconds": 6.57,
+      "output_chars": 1758
+    },
+    {
+      "rep": 1,
+      "prompt": 6,
+      "seconds": 5.31,
+      "output_chars": 1691
+    },
+    {
+      "rep": 1,
+      "prompt": 7,
+      "seconds": 4.82,
+      "output_chars": 1411
+    }
+  ]
+}
