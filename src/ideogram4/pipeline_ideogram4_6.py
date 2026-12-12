@@ -904,6 +904,7 @@ class Ideogram4_6Pipeline:
     inference_mode_call: bool = True,
     compile_transformer: bool = False,
     cuda_graphs: bool = False,
+    sdpa_backend: str | bool = False,
   ) -> list[Image.Image]:
     """Generate images for the given prompts.
 
@@ -939,7 +940,7 @@ class Ideogram4_6Pipeline:
       ``torch.no_grad()``) and stack the tapped hidden states with a single
       ``stack(dim=-1).reshape``.
 
-    The two remaining flags default to False (original path) and are CUDA-oriented:
+    The three remaining flags default to False (original path) and are CUDA-oriented:
 
     - ``compile_transformer``: run the DiT forward through ``torch.compile``
       (mode ``max-autotune-no-cudagraphs``, cached on the pipeline). Shapes are
@@ -951,6 +952,12 @@ class Ideogram4_6Pipeline:
       copied into the static buffers once per call, x/t per step, then the graph
       replays. Requires a CUDA device. Captures are cached per (batch, L, flags),
       so a new resolution re-captures instead of recompiling per step.
+    - ``sdpa_backend``: select the scaled-dot-product-attention kernel: ``False`` or
+      ``"auto"`` (the default) keeps the current automatic dispatch; ``"cudnn"``
+      forces ``SDPBackend.CUDNN_ATTENTION`` and ``"flash"`` forces
+      ``SDPBackend.FLASH_ATTENTION`` via ``torch.nn.attention.sdpa_kernel``.
+      ``"flash"`` cannot run with a non-None ``attn_mask``, so combine it with
+      ``elide_uniform_attn_mask`` on a uniform single-sample batch.
     """
     context = torch.inference_mode() if inference_mode_call else torch.no_grad()
     with context:
@@ -1117,6 +1124,7 @@ class Ideogram4_6Pipeline:
             sin=sin,
             elide_uniform_attn_mask=elide_uniform_attn_mask,
             uniform_segments=uniform_segments,
+            sdpa_backend=sdpa_backend,
           )
         v = out[:, cond_len:]
         z = z + v * delta
