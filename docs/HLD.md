@@ -37,10 +37,10 @@ text encoder pass (about 6%). The VAE decoder is measured separately, not modell
   in isolation.
 - Changes stay out of build, CI and quantisation code.
 - Each flag has a CPU test against the old path on tiny tensors (`tests/`).
-- GPU measurement uses HF Jobs on an RTX PRO 6000 (Blackwell, sm_120), the closest
-  available card to the RTX 5090 target. Results transfer to a 5090 only as a
-  rough guide; the card's memory is larger (96 GB vs 32 GB) but the compute architecture is
-  the same family.
+- All GPU measurements ran on an RTX PRO 6000 (Blackwell, sm_120, 96 GB) on HF Jobs.
+  The target is an RTX 5090 (sm_120, 32 GB). The two share an architecture, so kernel
+  behaviour should be similar, but memory-fit results do not transfer (96 GB vs 32 GB),
+  and absolute timings will differ. Nothing has been measured on a 5090.
 
 ## 5. Quality contract
 An optimisation is "lossless" only if pixel output is identical to the baseline

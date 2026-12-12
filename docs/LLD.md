@@ -5,7 +5,7 @@
 Source: `github.com/ideogram-oss/ideogram4.6` at clone depth 1, cloned to
 `/private/tmp/claude-501/s/957212932897/scratchpad/repo`. Every claim below cites
 `file:line` in that clone. Anything not cited is inference and is labelled as such.
-Target: one RTX 5090 (32 GB, sm_120), 1024×1024 text-to-image, 12 steps, CFG-free.
+Target: one RTX 5090 (32 GB, sm_120); measured on RTX PRO 6000 (96 GB, sm_120). 1024×1024 text-to-image, 12 steps, CFG-free.
 
 ---
 
@@ -220,7 +220,7 @@ it changes the image on the GPU, and its cause is not yet isolated. Status per i
 3. Is `cond_len` the same for every prompt in a batch of 1? Yes by construction (`max` over one sample). Confirm the pad path is dead for B=1.
 4. Magic prompt (`magic_prompt.py`, `lora_magic_prompt.py`) is on by default in the CLI. It is a separate LLM call (OpenRouter or local LoRA). It is outside this LLD's timing and must be excluded from baselines.
 5. Snapback (`snapback.py`) and the caption verifier (`caption_verifier.py`) add host-side work per image. Measure separately.
-6. The VAE decoder cost has not been measured on the 5090.
+6. The VAE decoder cost has not been measured on either card.
 
 ---
 
