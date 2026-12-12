@@ -56,6 +56,13 @@ ReferenceImages = Optional[Sequence[Sequence[Image.Image]]]
 # repo (EntryNotFoundError) or a local directory (FileNotFoundError).
 _WEIGHTS_FILE_NOT_FOUND = (EntryNotFoundError, FileNotFoundError)
 
+# Inductor mode for ``compile_transformer``. no-cudagraphs keeps the compiled
+# forward capturable inside a torch.cuda.CUDAGraph when ``cuda_graphs`` is also on.
+_COMPILE_MODE = "max-autotune-no-cudagraphs"
+
+# Warm-up iterations run on a side stream before a per-step CUDA graph is captured.
+_GRAPH_WARMUP_ITERS = 3
+
 
 def _resolve_weights_file(repo_or_path: str, filename: str) -> str:
   if os.path.isdir(repo_or_path):
@@ -452,6 +459,10 @@ class Ideogram4_6Pipeline:
     shift, scale = get_latent_norm()
     self.latent_shift = shift.to(device)
     self.latent_scale = scale.to(device)
+
+    # Lazily created by the ``compile_transformer`` / ``cuda_graphs`` flags.
+    self._compiled_transformer = None
+    self._cuda_graph_cache: dict = {}
 
   @classmethod
   def from_pretrained(
@@ -891,6 +902,8 @@ class Ideogram4_6Pipeline:
     llm_features_param_dtype: bool = True,
     precomputed_timesteps: bool = True,
     inference_mode_call: bool = True,
+    compile_transformer: bool = False,
+    cuda_graphs: bool = False,
   ) -> list[Image.Image]:
     """Generate images for the given prompts.
 
@@ -925,6 +938,19 @@ class Ideogram4_6Pipeline:
     - ``inference_mode_call``: run under ``torch.inference_mode()`` (instead of
       ``torch.no_grad()``) and stack the tapped hidden states with a single
       ``stack(dim=-1).reshape``.
+
+    The two remaining flags default to False (original path) and are CUDA-oriented:
+
+    - ``compile_transformer``: run the DiT forward through ``torch.compile``
+      (mode ``max-autotune-no-cudagraphs``, cached on the pipeline). Shapes are
+      static for a given resolution and prompt, so all steps share one compiled
+      artifact; a new (batch, L) triggers a single recompile.
+    - ``cuda_graphs``: capture the per-step transformer call in a
+      ``torch.cuda.CUDAGraph`` with static input buffers (L is fixed per call,
+      e.g. 4196 at 1024x1024 with a 100-token prompt). The conditioning inputs are
+      copied into the static buffers once per call, x/t per step, then the graph
+      replays. Requires a CUDA device. Captures are cached per (batch, L, flags),
+      so a new resolution re-captures instead of recompiling per step.
     """
     context = torch.inference_mode() if inference_mode_call else torch.no_grad()
     with context:
@@ -1016,6 +1042,49 @@ class Ideogram4_6Pipeline:
         device=self.device,
       )
 
+      # compile_transformer (default False): torch.compile of the DiT forward. The
+      # compiled callable is cached on the pipeline; shapes are static for a given
+      # resolution and prompt, so all steps share one compiled artifact and a new
+      # (batch, L) simply triggers one recompile.
+      forward_fn = transformer
+      if compile_transformer:
+        if self._compiled_transformer is None:
+          self._compiled_transformer = torch.compile(transformer, mode=_COMPILE_MODE)
+        forward_fn = self._compiled_transformer
+
+      # cuda_graphs (default False): capture the per-step transformer call with
+      # static shapes. The segment-uniformity host sync is hoisted out of the loop
+      # (and out of the capture) for both new flags.
+      uniform_segments = None
+      if compile_transformer or cuda_graphs:
+        uniform_segments = bool(
+          elide_uniform_attn_mask
+          and batch_size == 1
+          and bool((inputs["segment_ids"] == inputs["segment_ids"][0, 0]).all().item())
+        )
+      step_graph = None
+      if cuda_graphs:
+        if self.device.type != "cuda":
+          raise ValueError(f"cuda_graphs requires a CUDA device, got {self.device}")
+        step_graph = self._step_graph(
+          forward_fn,
+          compile_transformer=compile_transformer,
+          llm_features=llm_features,
+          ref_latents=inputs["ref_latents"],
+          position_ids=inputs["position_ids"],
+          segment_ids=inputs["segment_ids"],
+          indicator=inputs["indicator"],
+          precomputed_llm_cond=precomputed_llm_cond,
+          cos=cos,
+          sin=sin,
+          elide_uniform_attn_mask=elide_uniform_attn_mask,
+          uniform_segments=uniform_segments,
+          batch_size=batch_size,
+          cond_len=cond_len,
+          num_image_tokens=num_image_tokens,
+          latent_dim=latent_dim,
+        )
+
       for i in range(num_steps - 1, -1, -1):
         if precomputed_timesteps:
           t = timesteps[i + 1].unsqueeze(0).expand(batch_size)
@@ -1026,20 +1095,29 @@ class Ideogram4_6Pipeline:
           t = torch.full((batch_size,), t_val, dtype=torch.float32, device=self.device)
           delta = s_val - t_val
 
-        packed_z = torch.cat([cond_z_padding, z], dim=1)
-        out = transformer(
-          llm_features=llm_features,
-          x=packed_z,
-          ref_latents=inputs["ref_latents"],
-          t=t,
-          position_ids=inputs["position_ids"],
-          segment_ids=inputs["segment_ids"],
-          indicator=inputs["indicator"],
-          precomputed_llm_cond=precomputed_llm_cond,
-          cos=cos,
-          sin=sin,
-          elide_uniform_attn_mask=elide_uniform_attn_mask,
-        )
+        if step_graph is not None:
+          # Replay the captured step: copy the step-varying inputs into the static
+          # buffers (the conditioning slots stay zero, as cond_z_padding is).
+          step_graph["static_x"][:, cond_len:].copy_(z)
+          step_graph["static_t"].copy_(t)
+          step_graph["graph"].replay()
+          out = step_graph["static_out"]
+        else:
+          packed_z = torch.cat([cond_z_padding, z], dim=1)
+          out = forward_fn(
+            llm_features=llm_features,
+            x=packed_z,
+            ref_latents=inputs["ref_latents"],
+            t=t,
+            position_ids=inputs["position_ids"],
+            segment_ids=inputs["segment_ids"],
+            indicator=inputs["indicator"],
+            precomputed_llm_cond=precomputed_llm_cond,
+            cos=cos,
+            sin=sin,
+            elide_uniform_attn_mask=elide_uniform_attn_mask,
+            uniform_segments=uniform_segments,
+          )
         v = out[:, cond_len:]
         z = z + v * delta
 
@@ -1054,6 +1132,119 @@ class Ideogram4_6Pipeline:
           for image, references in zip(images, per_prompt_references)
         ]
       return images
+
+  def _step_graph(
+    self,
+    forward_fn,
+    *,
+    compile_transformer: bool,
+    llm_features: torch.Tensor,
+    ref_latents: torch.Tensor,
+    position_ids: torch.Tensor,
+    segment_ids: torch.Tensor,
+    indicator: torch.Tensor,
+    precomputed_llm_cond: Optional[torch.Tensor],
+    cos: Optional[torch.Tensor],
+    sin: Optional[torch.Tensor],
+    elide_uniform_attn_mask: bool,
+    uniform_segments: Optional[bool],
+    batch_size: int,
+    cond_len: int,
+    num_image_tokens: int,
+    latent_dim: int,
+  ) -> dict:
+    """Return a cached CUDA-graph capture of one transformer step.
+
+    The capture uses static input buffers, so every sampling step replays the same
+    graph; only x (the packed noise) and t change per step and are copied into the
+    buffers before each replay. L is fixed for a given resolution and prompt, so
+    the cache key (batch, L, dtypes, which optional tensors are present) makes one
+    capture serve all steps; a new key (another resolution or prompt length)
+    captures a fresh graph instead of recompiling per step.
+
+    The step-constant conditioning tensors are refreshed from the current call's
+    inputs on every invocation, so a cache hit never replays stale conditioning.
+    """
+    seq_len = cond_len + num_image_tokens
+    key = (
+      batch_size,
+      seq_len,
+      bool(compile_transformer),
+      llm_features.dtype,
+      precomputed_llm_cond is not None,
+      cos is not None and sin is not None,
+    )
+    entry = self._cuda_graph_cache.get(key)
+    if entry is None:
+      device = self.device
+
+      def static_like(t: Optional[torch.Tensor]) -> Optional[torch.Tensor]:
+        if t is None:
+          return None
+        return torch.zeros(t.shape, dtype=t.dtype, device=device)
+
+      buffers = {
+        "llm_features": static_like(llm_features),
+        "x": torch.zeros(
+          batch_size, seq_len, latent_dim, dtype=torch.float32, device=device
+        ),
+        "ref_latents": static_like(ref_latents),
+        "t": torch.zeros(batch_size, dtype=torch.float32, device=device),
+        "position_ids": static_like(position_ids),
+        "segment_ids": static_like(segment_ids),
+        "indicator": static_like(indicator),
+        "precomputed_llm_cond": static_like(precomputed_llm_cond),
+        "cos": static_like(cos),
+        "sin": static_like(sin),
+      }
+
+      def call() -> torch.Tensor:
+        return forward_fn(
+          llm_features=buffers["llm_features"],
+          x=buffers["x"],
+          ref_latents=buffers["ref_latents"],
+          t=buffers["t"],
+          position_ids=buffers["position_ids"],
+          segment_ids=buffers["segment_ids"],
+          indicator=buffers["indicator"],
+          precomputed_llm_cond=buffers["precomputed_llm_cond"],
+          cos=buffers["cos"],
+          sin=buffers["sin"],
+          elide_uniform_attn_mask=elide_uniform_attn_mask,
+          uniform_segments=uniform_segments,
+        )
+
+      # Warm up on a side stream so the capture below runs against a steady
+      # allocator, then capture on the default stream.
+      side = torch.cuda.Stream(device)
+      side.wait_stream(torch.cuda.current_stream())
+      with torch.cuda.stream(side):
+        for _ in range(_GRAPH_WARMUP_ITERS):
+          static_out = call()
+      torch.cuda.current_stream().wait_stream(side)
+      graph = torch.cuda.CUDAGraph()
+      with torch.cuda.graph(graph):
+        static_out = call()
+      entry = {"graph": graph, "static_out": static_out, "buffers": buffers}
+      self._cuda_graph_cache[key] = entry
+
+    buffers = entry["buffers"]
+    # Refresh the step-constant inputs from this call. llm_features is only read by
+    # the forward when precomputed_llm_cond is absent.
+    if precomputed_llm_cond is None:
+      buffers["llm_features"].copy_(llm_features)
+    buffers["ref_latents"].copy_(ref_latents)
+    buffers["position_ids"].copy_(position_ids)
+    buffers["segment_ids"].copy_(segment_ids)
+    buffers["indicator"].copy_(indicator)
+    if precomputed_llm_cond is not None:
+      buffers["precomputed_llm_cond"].copy_(precomputed_llm_cond)
+    if cos is not None and sin is not None:
+      buffers["cos"].copy_(cos)
+      buffers["sin"].copy_(sin)
+    entry["static_x"] = buffers["x"]
+    entry["static_t"] = buffers["t"]
+    return entry
 
   def _decode(self, z: torch.Tensor, *, grid_h: int, grid_w: int) -> list[Image.Image]:
     """Unpatch and run the autoencoder decoder."""

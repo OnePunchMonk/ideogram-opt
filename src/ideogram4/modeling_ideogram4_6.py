@@ -344,6 +344,7 @@ class Ideogram4_6Transformer(nn.Module):
     cos: Optional[torch.Tensor] = None,
     sin: Optional[torch.Tensor] = None,
     elide_uniform_attn_mask: bool = True,
+    uniform_segments: Optional[bool] = None,
   ) -> torch.Tensor:
     """Velocity prediction.
 
@@ -366,6 +367,11 @@ class Ideogram4_6Transformer(nn.Module):
       elide_uniform_attn_mask: when True, attention passes ``attn_mask=None`` to SDPA if
         the batch has a single sample and all segment ids are equal (checked from the
         tensor values).
+      uniform_segments: optional precomputed value of that single-sample/all-equal
+        check. When None (the default) the check runs here, with one host sync; when
+        given, the value is used as-is. Lets callers that capture this forward in a
+        CUDA graph move the device sync out of the capture. Behaviour is identical
+        either way.
 
     Returns:
       (B, L, in_channels) velocity prediction in float32. Only the positions
@@ -433,12 +439,14 @@ class Ideogram4_6Transformer(nn.Module):
     sin = sin.to(h.dtype)
 
     # One host sync per forward, not per layer: a single sample whose segment ids are
-    # all equal has an all-True block mask, so SDPA can run without one.
-    uniform_segments = bool(
-      elide_uniform_attn_mask
-      and batch_size == 1
-      and bool((segment_ids == segment_ids[0, 0]).all().item())
-    )
+    # all equal has an all-True block mask, so SDPA can run without one. Callers may
+    # pass the precomputed decision as ``uniform_segments`` (None keeps this check).
+    if uniform_segments is None:
+      uniform_segments = bool(
+        elide_uniform_attn_mask
+        and batch_size == 1
+        and bool((segment_ids == segment_ids[0, 0]).all().item())
+      )
     for layer in self.layers:
       h = layer(
         h,
