@@ -5,7 +5,7 @@
 Source: `github.com/ideogram-oss/ideogram4.6` at clone depth 1, cloned to
 `/private/tmp/claude-501/s/957212932897/scratchpad/repo`. Every claim below cites
 `file:line` in that clone. Anything not cited is inference and is labelled as such.
-Target: one RTX 5090 (32 GB, sm_120); measured on RTX PRO 6000 (96 GB, sm_120). 1024×1024 text-to-image, 12 steps, CFG-free.
+Hardware: RTX PRO 6000 (96 GB, sm_120). 1024×1024 text-to-image, 12 steps, CFG-free.
 
 ---
 

@@ -58,20 +58,20 @@ def page(fname, active, title, body):
 <body><main>
 <nav>{nav}</nav>
 {body}
-<footer>Code and logs: <a href="https://github.com/OnePunchMonk/ideogram-opt">github.com/OnePunchMonk/ideogram-opt</a>. Upstream model code: <a href="https://github.com/ideogram-oss/ideogram4.6">ideogram-oss/ideogram4.6</a> (Apache 2.0). Measured on RTX PRO 6000; no RTX 5090 runs yet.</footer>
+<footer>Code and logs: <a href="https://github.com/OnePunchMonk/ideogram-opt">github.com/OnePunchMonk/ideogram-opt</a>. Upstream model code: <a href="https://github.com/ideogram-oss/ideogram4.6">ideogram-oss/ideogram4.6</a> (Apache 2.0). Measured on RTX PRO 6000.</footer>
 </main></body></html>"""
     (OUT / fname).write_text(html)
 
 # ---------- index ----------
 page("index.html", "index.html", "Ideogram-4.6-dev: inference optimisation", """
-<h1>Ideogram-4.6-dev: faster inference on a consumer GPU</h1>
-<p class="sub">Seven flags, plus four candidates measured on top. Target: RTX 5090. Measured on RTX PRO 6000 (closest card on HF Jobs). 1024², 12 steps, bf16.</p>
+<h1>Ideogram-4.6-dev: faster inference on an RTX PRO 6000</h1>
+<p class="sub">Seven flags, plus four candidates measured on top. Measured on RTX PRO 6000 (HF Jobs). 1024², 12 steps, bf16.</p>
 <div class="stats">
   <div class="stat"><b>1.47×</b><span>faster with all seven flags on (4.69 s to 3.19 s)</span></div>
   <div class="stat"><b>2 of 7</b><span>flags change the image; the other five are exact</span></div>
   <div class="stat"><b>61–97%</b><span>of pixels change with all on, on detailed prompts</span></div>
 </div>
-<div class="note warn"><b>Speed and fidelity trade off.</b> Almost all of the speedup comes from W1 and W4, and both change the output. Layout and text survive; fine detail, edges and colour tone do not. The goal is maximum speed on a consumer GPU, so these flags stay on by default, and the trade-off is measured rather than hidden.</div>
+<div class="note warn"><b>Speed and fidelity trade off.</b> Almost all of the speedup comes from W1 and W4, and both change the output. Layout and text survive; fine detail, edges and colour tone do not. The goal is maximum speed on the RTX PRO 6000, so these flags stay on by default, and the trade-off is measured rather than hidden.</div>
 <h2>Read by topic</h2>
 <div class="cards">
   <a class="card" href="quant.html"><b>Quantitative results</b><span>Per-flag timings, candidates, SDPA, FP8, magic prompt, open items.</span></a>

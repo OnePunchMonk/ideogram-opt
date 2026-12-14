@@ -1,6 +1,6 @@
 # Quantitative results
 
-Hardware: NVIDIA RTX PRO 6000 (Blackwell, sm_120, 96 GB) on HF Jobs. Target card is an RTX 5090 (32 GB); no 5090 measurements exist.
+Hardware: NVIDIA RTX PRO 6000 (Blackwell, sm_120, 96 GB) on HF Jobs.
 Settings: bf16, 1024×1024, 12 steps, CFG-free, median of 3 runs unless stated.
 
 ## 1. Where the FLOPs are

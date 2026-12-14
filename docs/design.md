@@ -1,7 +1,7 @@
 # Ideogram-4.6-dev inference optimisation: design
 
 ## 1. Goal
-**Goal: maximise speed on a consumer GPU (RTX 5090 target).** Losslessness is not a requirement. Lossy flags are in scope; each one is measured for fidelity and reported, not rejected.
+**Goal: maximise speed on an RTX PRO 6000.** Losslessness is not a requirement. Lossy flags are in scope; each one is measured for fidelity and reported, not rejected.
 
 Lower wall-clock latency of Ideogram-4.6-dev text-to-image on one GPU, at 1024×1024,
 12 CFG-free steps, without changing the output (or, where it does change it, measuring
@@ -40,9 +40,7 @@ text encoder pass (about 6%). The VAE decoder is measured separately, not modell
 - Changes stay out of build, CI and quantisation code.
 - Each flag has a CPU test against the old path on tiny tensors (`tests/`).
 - All GPU measurements ran on an RTX PRO 6000 (Blackwell, sm_120, 96 GB) on HF Jobs.
-  The target is an RTX 5090 (sm_120, 32 GB). The two share an architecture, so kernel
-  behaviour should be similar, but memory-fit results do not transfer (96 GB vs 32 GB),
-  and absolute timings will differ. Nothing has been measured on a 5090.
+  Timings and memory figures are specific to that card.
 
 ## 5. Quality contract
 Each optimisation is labelled by its measured effect on the output: "lossless" (max pixel diff 0),

@@ -10,8 +10,8 @@ It is not the upstream project. Upstream lives at https://github.com/ideogram-os
 ## Rules
 
 1. **Do not describe the project as "HLD" or "LLD".** The docs are `docs/design.md` (goal, levers, policy) and `docs/architecture.md` (source-verified architecture).
-2. **The goal is speed on a consumer GPU.** Losslessness is not a requirement. A lossy flag is in scope if it is measured and reported. Do not add a gate that rejects lossy flags.
-3. **Measured hardware is an RTX PRO 6000, not an RTX 5090.** The 5090 is the target. Say which card a number came from, every time.
+2. **The goal is speed on the RTX PRO 6000.** Losslessness is not a requirement. A lossy flag is in scope if it is measured and reported. Do not add a gate that rejects lossy flags.
+3. **All measurements are on an RTX PRO 6000.** Say which card a number came from, every time.
 4. **Lossless and lossy are measured labels.** "Lossless" means max pixel diff 0. Do not call a flag lossless without that measurement.
 5. **Defaults.** All seven flags are on in code. Do not change defaults without an explicit instruction.
 6. **Src is upstream code.** Files under `src/ideogram4/` come from upstream. Keep the Apache 2.0 notice and NOTICE file intact. Do not strip headers.

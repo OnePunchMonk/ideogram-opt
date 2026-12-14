@@ -1,8 +1,8 @@
 # ideogram-opt
 
-Speed optimisations for [Ideogram-4.6-dev](https://huggingface.co/ideogram-ai/Ideogram-4.6-dev) on a single consumer GPU (RTX 5090, 32 GB).
+Speed optimisations for [Ideogram-4.6-dev](https://huggingface.co/ideogram-ai/Ideogram-4.6-dev) on an NVIDIA RTX PRO 6000 (Blackwell, sm_120, 96 GB).
 
-Measured on an RTX PRO 6000 (Blackwell, sm_120, 96 GB), the closest card on HF Jobs. No 5090 runs yet.
+All numbers below were measured on that card, on HF Jobs.
 
 ## Result
 
