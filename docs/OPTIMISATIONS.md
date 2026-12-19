@@ -9,6 +9,8 @@ All seven original flags (W1–W7) are on by default in code. W1 (`truncate_llm_
 
 The newer flags (`compile_transformer`, `cuda_graphs`, `sdpa_backend`, `fp8_linear`) are off by default. `compile_transformer` and `fp8_linear` change the output. `cuda_graphs` is exact but gives no speedup. `sdpa_backend` is off by default.
 
+Always on, no flag: `llm_cond_proj` runs on LLM-token rows only, and `final_layer` runs on image tokens only (`output_start`). Neither gave a measurable speedup (Stage A, RESULTS_QUANT section 7).
+
 ## The seven original flags
 
 | Flag | Effect | Output | Speedup (short prompt) |
@@ -28,7 +30,9 @@ The newer flags (`compile_transformer`, `cuda_graphs`, `sdpa_backend`, `fp8_line
 | `compile_transformer` | `torch.compile` on the DiT forward | changes (max diff 46–156) |
 | `cuda_graphs` | Captures the per-step call in a CUDA graph | none |
 | `sdpa_backend` | `auto`, `flash` or `cudnn` for SDPA | `flash` changes output when the mask is removed |
-| `fp8_linear` | Rowwise W8A8 FP8 for QKV, O and SwiGLU | changes; slower on this card |
+| `fp8_linear` | Rowwise W8A8 FP8 for QKV, O and SwiGLU. Weights are prepared on the first call, not at load | changes; slower on this card |
+| `fuse_swiglu` | `w1` and `w3` as one GEMM over a fused weight (views, no extra memory) | none in the measured run (diff 0); 1.007× |
+| `offload_text_encoder` | Qwen3-VL moves to CPU after the text encode, back on the next call. For 32 GB cards. Not for 4-bit encoders | none; speed and VRAM not yet measured |
 
 ## W1 and W4: what is known
 

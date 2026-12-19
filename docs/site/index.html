@@ -68,8 +68,8 @@ a{color:var(--blue)}
 <ol class="read">
   <li>Make the lossless path faster. Compile and CUDA graphs don't give a lossless speedup yet.</li>
   <li>Decide whether W1 and W4 ship as opt-in or stay default-on.</li>
-  <li>Measure all seven original flags without FP8 on main, to match 3.19 s.</li>
-  <li>Explain the 46.9 GB peak memory on main (earlier runs 38.3 GB).</li>
+  <li>Stage A re-run (2026-12-19): compile 1.076×, CUDA graphs 0.993×, <code>fuse_swiglu</code> 1.007×. Real speed now needs fused FP8, attention swap or step caching.</li>
+  <li>Peak memory is explained (eager FP8 prep, about 9 GB, now lazy). 38 GB still does not fit an RTX 5090: quantise or offload Qwen3-VL (<code>offload_text_encoder</code> added, not yet measured).</li>
   <li>Test NVFP4 and feature caching, which an external review proposed.</li>
 </ol>
 

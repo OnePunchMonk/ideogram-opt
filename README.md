@@ -15,6 +15,8 @@ Measured on an RTX PRO 6000 (Blackwell, sm_120, 96 GB), the closest card on HF J
 
 Two flags give almost all of the speedup: W1 `truncate_llm_encode` (1.065×) and W4 `elide_uniform_attn_mask` (1.326×). Both change the output. The other five are exact.
 
+Stage A re-run (2026-12-19, same card): `torch.compile` 1.076×, CUDA graphs 0.993×, `fuse_swiglu` 1.007×. FP8 weights are now prepared lazily, which removes about 9 GB of peak memory when `fp8_linear` is off (46.9 to 38.2 GB). 38 GB still does not fit an RTX 5090.
+
 Full numbers: [docs/RESULTS_QUANT.md](docs/RESULTS_QUANT.md). Images: [docs/RESULTS_QUAL.md](docs/RESULTS_QUAL.md).
 
 ## Documents

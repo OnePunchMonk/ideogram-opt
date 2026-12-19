@@ -88,6 +88,18 @@ a{color:var(--blue)}
 </table>
 <p class="read">Candidate reference for the first three rows was 3.159 s (compile) and 4.718 s (integrated run).</p>
 
+<h2>Stage A re-run (2026-12-19)</h2>
+<p class="read">RTX PRO 6000, 1024², bf16, 12 steps, seed 0 (single seed), median of 3. Reference = the seven original flags.</p>
+<table>
+  <tr><th>Config</th><th class="n">Time (s)</th><th class="n">Speedup</th><th class="n">Peak GB</th><th class="n">Max diff</th></tr>
+  <tr><td>Reference</td><td class="n">3.199</td><td class="n">1.000×</td><td class="n">37.85</td><td class="n">0</td></tr>
+  <tr><td><code>compile_transformer</code></td><td class="n">2.974</td><td class="n">1.076×</td><td class="n">37.85</td><td class="lossy">178</td></tr>
+  <tr><td><code>cuda_graphs</code></td><td class="n">3.222</td><td class="n">0.993×</td><td class="n">38.34</td><td class="n">0</td></tr>
+  <tr><td>compile + graphs</td><td class="n">3.001</td><td class="n">1.066×</td><td class="n">38.83</td><td class="lossy">178</td></tr>
+  <tr><td><code>fuse_swiglu</code> (vs 4.717 s baseline)</td><td class="n">4.686</td><td class="n">1.007×</td><td class="n">n/a</td><td class="n">0</td></tr>
+</table>
+<p class="read">Lazy FP8 preparation explains the old 46.9 vs 38.3 GB peak (about 9 GB). Slicing <code>llm_cond_proj</code> and <code>final_layer</code> gave no measurable speedup. 38 GB still does not fit an RTX 5090.</p>
+
 <h2>SDPA kernels at head_dim 256</h2>
 <table>
   <tr><th>Backend</th><th class="n">No mask (ms per layer)</th><th class="n">With mask (ms per layer)</th></tr>

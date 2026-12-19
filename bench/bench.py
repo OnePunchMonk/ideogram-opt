@@ -23,6 +23,7 @@ FLAGS = [
   "precomputed_timesteps",
   "inference_mode_call",
   "fp8_linear",
+  "fuse_swiglu",
 ]
 PROMPTS = {
   "short": "a red fox standing in fresh snow at dawn, photograph",
