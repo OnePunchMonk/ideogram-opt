@@ -456,9 +456,9 @@ class Ideogram4_6Pipeline:
     self.dtype = dtype
     self.caption_verifier = CaptionVerifier()
 
-    # Cache the optional W8A8 weights at load time.  This does not replace the
-    # original bf16 linears, so the all-false/original path is unchanged.
-    self.conditional_transformer.prepare_fp8_linears()
+    # The optional W8A8 weights are cached lazily, on the first call with
+    # ``fp8_linear=True`` (see ``__call__``). Preparing them at load time
+    # allocated ~9 GB of FP8 buffers even when the flag was off.
 
     shift, scale = get_latent_norm()
     self.latent_shift = shift.to(device)
@@ -741,6 +741,12 @@ class Ideogram4_6Pipeline:
     }
     return inputs  # type: ignore[return-value]
 
+  def _place_text_encoder(self, device: torch.device) -> None:
+    """Move Qwen3-VL to ``device`` if it is not there already (idempotent)."""
+    current = next(self.text_encoder.parameters()).device
+    if current.type != torch.device(device).type:
+      self.text_encoder.to(device)
+
   def _get_qwen3_vl_embeddings(
     self,
     token_ids: torch.Tensor,
@@ -910,6 +916,8 @@ class Ideogram4_6Pipeline:
     cuda_graphs: bool = False,
     sdpa_backend: str | bool = False,
     fp8_linear: bool = False,
+    fuse_swiglu: bool = False,
+    offload_text_encoder: bool = False,
   ) -> list[Image.Image]:
     """Generate images for the given prompts.
 
@@ -963,6 +971,13 @@ class Ideogram4_6Pipeline:
       ``SDPBackend.FLASH_ATTENTION`` via ``torch.nn.attention.sdpa_kernel``.
       ``"flash"`` cannot run with a non-None ``attn_mask``, so combine it with
       ``elide_uniform_attn_mask`` on a uniform single-sample batch.
+    - ``fuse_swiglu``: run SwiGLU ``w1``/``w3`` as one GEMM over a fused weight
+      (views of one tensor, no extra memory). Unmeasured; one bf16 GEMM-shape change,
+      so not assumed bit-exact.
+    - ``offload_text_encoder``: after the text encode, move Qwen3-VL to CPU and free
+      its VRAM for the DiT (for 32 GB cards); it returns to the GPU on the next
+      call. Output is unchanged; costs one PCIe copy per call. Not for 4-bit
+      (bitsandbytes) encoders.
     - ``fp8_linear``: run the DiT block QKV, output, and SwiGLU linears as
       rowwise-dynamic W8A8 FP8 matmuls. AdaLN, norms, patch projections, the
       final layer, and ``llm_cond_proj`` remain in the model dtype. This is
@@ -1006,6 +1021,7 @@ class Ideogram4_6Pipeline:
       cond_len = inputs["cond_len"]
       latent_dim = self.conditional_transformer.config.in_channels
 
+      self._place_text_encoder(self.device)
       llm_features = self._encode_text(
         inputs["token_ids"],
         inputs["text_position_ids"],
@@ -1015,7 +1031,15 @@ class Ideogram4_6Pipeline:
         single_stack_reshape=inference_mode_call,
       )
 
+      if offload_text_encoder:
+        self._place_text_encoder(torch.device("cpu"))
+        if self.device.type == "cuda":
+          torch.cuda.empty_cache()
+
       transformer = self.conditional_transformer
+      transformer.set_fused_swiglu(fuse_swiglu)
+      if fp8_linear:
+        transformer.prepare_fp8_linears()  # idempotent; before any compile/graph capture
       param_dtype = (
         getattr(transformer.input_proj, "compute_dtype", None)
         or transformer.input_proj.weight.dtype
@@ -1027,9 +1051,15 @@ class Ideogram4_6Pipeline:
       precomputed_llm_cond = None
       if precompute_llm_cond:
         llm_token_mask = (inputs["indicator"] == LLM_TOKEN_INDICATOR).to(param_dtype).unsqueeze(-1)
-        cond = llm_features.to(param_dtype) * llm_token_mask
-        cond = transformer.llm_cond_norm(cond)
-        precomputed_llm_cond = transformer.llm_cond_proj(cond) * llm_token_mask
+        # Norm and projection are row-wise and masked rows end as exact zeros, so
+        # only the LLM-token rows need computing (cond_len of L rows, not all L).
+        llm_rows = (inputs["indicator"] == LLM_TOKEN_INDICATOR).nonzero(as_tuple=True)
+        cond_rows = llm_features.to(param_dtype)[llm_rows]
+        cond_rows = transformer.llm_cond_proj(transformer.llm_cond_norm(cond_rows))
+        precomputed_llm_cond = torch.zeros(
+          *llm_features.shape[:2], cond_rows.shape[-1], dtype=cond_rows.dtype, device=cond_rows.device
+        )
+        precomputed_llm_cond[llm_rows] = cond_rows
 
       cos = sin = None
       if precompute_rotary:
@@ -1136,8 +1166,9 @@ class Ideogram4_6Pipeline:
             uniform_segments=uniform_segments,
             sdpa_backend=sdpa_backend,
             fp8_linear=fp8_linear,
+            output_start=cond_len,
           )
-        v = out[:, cond_len:]
+        v = out
         z = z + v * delta
 
       images = self._decode(z, grid_h=grid_h, grid_w=grid_w)  # type: ignore[arg-type]
@@ -1189,8 +1220,10 @@ class Ideogram4_6Pipeline:
     key = (
       batch_size,
       seq_len,
+      cond_len,
       bool(compile_transformer),
       fp8_linear,
+      self.conditional_transformer.layers[0].feed_forward.fused,
       llm_features.dtype,
       precomputed_llm_cond is not None,
       cos is not None and sin is not None,
@@ -1234,6 +1267,7 @@ class Ideogram4_6Pipeline:
           elide_uniform_attn_mask=elide_uniform_attn_mask,
           uniform_segments=uniform_segments,
           fp8_linear=fp8_linear,
+          output_start=cond_len,
         )
 
       # Warm up on a side stream so the capture below runs against a steady

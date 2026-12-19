@@ -1,5 +1,5 @@
 import pathlib
-OUT = pathlib.Path("/private/tmp/claude-501/s/957212932897/scratchpad/site")
+OUT = pathlib.Path(__file__).parent
 
 CSS = """
 :root{--ink:#0f172a;--muted:#64748b;--line:#e2e8f0;--red:#b91c1c;--green:#047857;--blue:#1d4ed8;--bg:#f8fafc}
@@ -83,8 +83,8 @@ page("index.html", "index.html", "Ideogram-4.6-dev: inference optimisation", """
 <ol class="read">
   <li>Make the lossless path faster. Compile and CUDA graphs don't give a lossless speedup yet.</li>
   <li>Decide whether W1 and W4 ship as opt-in or stay default-on.</li>
-  <li>Measure all seven original flags without FP8 on main, to match 3.19 s.</li>
-  <li>Explain the 46.9 GB peak memory on main (earlier runs 38.3 GB).</li>
+  <li>Stage A re-run (2026-12-19): compile 1.076×, CUDA graphs 0.993×, <code>fuse_swiglu</code> 1.007×. Real speed now needs fused FP8, attention swap or step caching.</li>
+  <li>Peak memory is explained (eager FP8 prep, about 9 GB, now lazy). 38 GB still does not fit an RTX 5090: quantise or offload Qwen3-VL (<code>offload_text_encoder</code> added, not yet measured).</li>
   <li>Test NVFP4 and feature caching, which an external review proposed.</li>
 </ol>
 """)
@@ -129,6 +129,18 @@ page("quant.html", "quant.html", "Quantitative results", """
   <tr><td><code>fp8_linear</code></td><td class="n">4.737</td><td class="n">0.996×</td><td class="n">175</td><td class="lossy">slower and changes output</td></tr>
 </table>
 <p class="read">Candidate reference for the first three rows was 3.159 s (compile) and 4.718 s (integrated run).</p>
+
+<h2>Stage A re-run (2026-12-19)</h2>
+<p class="read">RTX PRO 6000, 1024², bf16, 12 steps, seed 0 (single seed), median of 3. Reference = the seven original flags.</p>
+<table>
+  <tr><th>Config</th><th class="n">Time (s)</th><th class="n">Speedup</th><th class="n">Peak GB</th><th class="n">Max diff</th></tr>
+  <tr><td>Reference</td><td class="n">3.199</td><td class="n">1.000×</td><td class="n">37.85</td><td class="n">0</td></tr>
+  <tr><td><code>compile_transformer</code></td><td class="n">2.974</td><td class="n">1.076×</td><td class="n">37.85</td><td class="lossy">178</td></tr>
+  <tr><td><code>cuda_graphs</code></td><td class="n">3.222</td><td class="n">0.993×</td><td class="n">38.34</td><td class="n">0</td></tr>
+  <tr><td>compile + graphs</td><td class="n">3.001</td><td class="n">1.066×</td><td class="n">38.83</td><td class="lossy">178</td></tr>
+  <tr><td><code>fuse_swiglu</code> (vs 4.717 s baseline)</td><td class="n">4.686</td><td class="n">1.007×</td><td class="n">n/a</td><td class="n">0</td></tr>
+</table>
+<p class="read">Lazy FP8 preparation explains the old 46.9 vs 38.3 GB peak (about 9 GB). Slicing <code>llm_cond_proj</code> and <code>final_layer</code> gave no measurable speedup. 38 GB still does not fit an RTX 5090.</p>
 
 <h2>SDPA kernels at head_dim 256</h2>
 <table>

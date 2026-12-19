@@ -209,8 +209,21 @@ class Ideogram4_6MLP(nn.Module):
     self.w1 = nn.Linear(dim, hidden_dim, bias=False)
     self.w2 = nn.Linear(hidden_dim, dim, bias=False)
     self.w3 = nn.Linear(dim, hidden_dim, bias=False)
+    self.fused = False  # set by Ideogram4_6Transformer.set_fused_swiglu
+
+  def fuse(self) -> None:
+    """Re-point w1.weight / w3.weight at views of one (2H, D) tensor (no extra memory)."""
+    if getattr(self, "_w13", None) is not None:
+      return
+    w13 = torch.cat([self.w1.weight.data, self.w3.weight.data], dim=0)
+    self.w1.weight.data = w13[: self.w1.out_features]
+    self.w3.weight.data = w13[self.w1.out_features :]
+    self._w13 = w13
 
   def forward(self, x: torch.Tensor, *, fp8_linear: bool = False) -> torch.Tensor:
+    if self.fused and not fp8_linear:
+      h1, h3 = F.linear(x, self._w13).chunk(2, dim=-1)
+      return self.w2(F.silu(h1) * h3)
     if fp8_linear:
       w1 = dynamic_fp8_linear(self.w1, x)
       w3 = dynamic_fp8_linear(self.w3, x)
@@ -380,6 +393,11 @@ class Ideogram4_6Transformer(nn.Module):
       adanln_dim=config.adanln_dim,
     )
 
+    # Experimental depth recurrence: an ordered list of layer indices to run
+    # (repeats allowed, so a block can be looped with shared weights). None runs
+    # each layer once in order, which is the original model.
+    self.layer_schedule: Optional[list[int]] = None
+
   @property
   def device(self) -> torch.device:
     return next(self.parameters()).device
@@ -401,6 +419,7 @@ class Ideogram4_6Transformer(nn.Module):
     uniform_segments: Optional[bool] = None,
     sdpa_backend: "str | bool" = False,
     fp8_linear: bool = False,
+    output_start: int = 0,
   ) -> torch.Tensor:
     """Velocity prediction.
 
@@ -437,8 +456,12 @@ class Ideogram4_6Transformer(nn.Module):
         FP8 matmuls (requires ``prepare_fp8_linears``); False (the default) keeps
         the original model-dtype linears.
 
+      output_start: run ``final_layer`` only on positions ``[output_start:]`` and
+        return just those (the sampler discards the leading conditioning positions).
+        0 (the default) returns all L positions.
+
     Returns:
-      (B, L, in_channels) velocity prediction in float32. Only the positions
+      (B, L - output_start, in_channels) velocity prediction in float32. Only the positions
       with ``indicator == OUTPUT_IMAGE_INDICATOR`` are meaningful.
     """
     batch_size, seq_len, in_channels = x.shape
@@ -513,8 +536,8 @@ class Ideogram4_6Transformer(nn.Module):
       )
     # Resolved once per forward; None means the default dispatch (no restriction).
     sdpa_backends = _resolve_sdpa_backends(sdpa_backend)
-    for layer in self.layers:
-      h = layer(
+    for idx in self.layer_schedule or range(len(self.layers)):
+      h = self.layers[idx](
         h,
         segment_ids=segment_ids,
         cos=cos,
@@ -525,8 +548,17 @@ class Ideogram4_6Transformer(nn.Module):
         fp8_linear=fp8_linear,
       )
 
+    if output_start:
+      h = h[:, output_start:]
     out = self.final_layer(h, c=adaln_input)
     return out.to(torch.float32)
+
+  def set_fused_swiglu(self, enabled: bool) -> None:
+    """Run w1 and w3 as one GEMM (``w13``). Idempotent; flag-off path unchanged."""
+    for layer in self.layers:
+      if enabled:
+        layer.feed_forward.fuse()
+      layer.feed_forward.fused = enabled
 
   def prepare_fp8_linears(self) -> None:
     """Prepare DiT block linears for the optional dynamic W8A8 path."""

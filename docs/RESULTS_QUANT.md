@@ -64,14 +64,45 @@ FP8 GEMM microbenchmark, 4196 × 4608 × 12288 (median of 20): bf16 1.177 ms, FP
 |---|---|
 | Baseline, all off (short) | 4.689 s, reproduces 4.692 s |
 | All on including FP8 (short) | 3.202 s, max diff 189 |
-| Peak memory baseline | 46.9 GB on main vs 38.3 GB earlier, not explained |
+| Peak memory baseline | 46.9 GB on main vs 38.3 GB earlier. Explained in section 7: FP8 weights were prepared at load time. |
 
 SDPA on main reproduces the availability and per-layer tables above.
 
 ## 6. Open
 
 - All seven original flags without FP8 on main, to match 3.186 s. Needs one bench change and one job.
-- Peak memory difference between main and earlier runs.
 - NVFP4 and feature caching from the external review are not measured.
+
+## 7. Stage A re-run (2026-12-19)
+
+Hardware: RTX PRO 6000 (96 GB), HF Jobs. 1024², bf16, 12 steps, seed 0 (single seed), median of 3. Raw logs: `results/stageA_bench_rtxpro6000_log.txt`, `results/stageA_compile_graphs_rtxpro6000_log.txt`.
+
+Code changes in this round: FP8 weights prepared lazily (first `fp8_linear=True` call, not at load); `llm_cond_proj` computed on LLM-token rows only; `final_layer` run on image tokens only (`output_start`); new flags `fuse_swiglu` and `offload_text_encoder`. The first three are always on, so "baseline all off" here includes them.
+
+| Config (short prompt) | Time (s) | Peak GB | Max pixel diff |
+|---|---:|---:|---:|
+| Baseline, all off | 4.717 | 38.23 | 0 |
+| `fuse_swiglu` only | 4.686 | 46.92* | 0 |
+| `fp8_linear` only | 4.769 | 46.92 | 174 |
+| All on (incl. FP8) | 3.183 | 46.53* | 183 |
+| All on, medium prompt | 3.213 | 46.53* | n/a |
+
+*FP8 buffers from an earlier config stay allocated, so later peaks include them.
+
+| Compile and graphs (reference = seven original flags) | Time (s) | Speedup | Peak GB | Max diff |
+|---|---:|---:|---:|---:|
+| Reference | 3.199 | 1.000× | 37.85 | 0 |
+| `compile_transformer` | 2.974 | 1.076× | 37.85 | 178 |
+| `cuda_graphs` | 3.222 | 0.993× | 38.34 | 0 |
+| Compile + graphs | 3.001 | 1.066× | 38.83 | 178 |
+
+Findings:
+
+- The 46.9 vs 38.3 GB peak was the eager FP8 prepare at load (about 9 GB). With the lazy prepare the baseline peak is 38.23 GB.
+- Slicing `llm_cond_proj` and `final_layer`: no measurable speedup (all on 3.183 s vs 3.186 s before). Within noise.
+- `fuse_swiglu`: 1.007×, pixel diff 0 in this run. The GEMMs are compute bound, so one wider GEMM gains little.
+- `cuda_graphs` stays at no gain: the step is GPU bound, not launch bound.
+- `compile_transformer` gives 1.076× here, 1.096× earlier, and changes output.
+- 38 GB peak still does not fit an RTX 5090 (32 GB). `offload_text_encoder` is the first step toward that and is not yet measured.
 
 Raw logs: `results/`.

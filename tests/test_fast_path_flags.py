@@ -352,3 +352,64 @@ def test_flags_are_keyword_only_and_default_to_the_fast_path():
     param = parameters[flag]
     assert param.kind == inspect.Parameter.KEYWORD_ONLY
     assert param.default is True
+
+
+# output_start: final_layer on the sliced tail equals the tail of the full output.
+def test_output_start_matches_tail():
+  torch.manual_seed(0)
+  config = _tiny_transformer_config()
+  transformer = Ideogram4_6Transformer(config).eval()
+  inputs = _random_transformer_inputs(config)
+  start = 3
+  with torch.no_grad():
+    full = transformer(**inputs)
+    tail = transformer(**inputs, output_start=start)
+  assert tail.shape[1] == full.shape[1] - start
+  assert (tail - full[:, start:]).abs().max().item() <= 1e-6
+
+
+# Row-gathered llm_cond (only LLM-token rows) matches the full masked computation.
+def test_gathered_llm_cond_matches_full():
+  torch.manual_seed(0)
+  config = _tiny_transformer_config()
+  transformer = Ideogram4_6Transformer(config).eval()
+  inputs = _random_transformer_inputs(config)
+  with torch.no_grad():
+    expected = _precompute_llm_cond(
+      transformer, inputs["llm_features"], inputs["indicator"]
+    )
+    rows = (inputs["indicator"] == LLM_TOKEN_INDICATOR).nonzero(as_tuple=True)
+    got = torch.zeros_like(expected)
+    feats = inputs["llm_features"].to(expected.dtype)[rows]
+    got[rows] = transformer.llm_cond_proj(transformer.llm_cond_norm(feats))
+  assert (got - expected).abs().max().item() <= 1e-6
+
+
+# fuse_swiglu: one w13 GEMM matches separate w1/w3, and toggling back restores the original path.
+def test_fused_swiglu_matches_and_toggles():
+  torch.manual_seed(0)
+  config = _tiny_transformer_config()
+  transformer = Ideogram4_6Transformer(config).eval()
+  inputs = _random_transformer_inputs(config)
+  with torch.no_grad():
+    expected = transformer(**inputs)
+    transformer.set_fused_swiglu(True)
+    fused = transformer(**inputs)
+    transformer.set_fused_swiglu(False)
+    off = transformer(**inputs)
+  assert (fused - expected).abs().max().item() <= 1e-5
+  assert torch.equal(off, expected)
+
+
+# offload_text_encoder helper: idempotent move, parameters keep their values.
+def test_place_text_encoder_is_idempotent():
+  from types import SimpleNamespace
+
+  from ideogram4.pipeline_ideogram4_6 import Ideogram4_6Pipeline
+
+  enc = torch.nn.Linear(4, 4)
+  before = enc.weight.detach().clone()
+  stub = SimpleNamespace(text_encoder=enc)
+  Ideogram4_6Pipeline._place_text_encoder(stub, torch.device("cpu"))
+  Ideogram4_6Pipeline._place_text_encoder(stub, torch.device("cpu"))
+  assert torch.equal(enc.weight, before)
