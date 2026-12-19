@@ -103,6 +103,6 @@ Findings:
 - `fuse_swiglu`: 1.007×, pixel diff 0 in this run. The GEMMs are compute bound, so one wider GEMM gains little.
 - `cuda_graphs` stays at no gain: the step is GPU bound, not launch bound.
 - `compile_transformer` gives 1.076× here, 1.096× earlier, and changes output.
-- 38 GB peak still does not fit an RTX 5090 (32 GB). `offload_text_encoder` is the first step toward that and is not yet measured.
+- 38 GB peak is more than a 32 GB card holds. `offload_text_encoder` is the first step toward that and is not yet measured.
 
 Raw logs: `results/`.

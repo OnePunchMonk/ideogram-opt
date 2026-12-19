@@ -84,7 +84,7 @@ page("index.html", "index.html", "Ideogram-4.6-dev: inference optimisation", """
   <li>Make the lossless path faster. Compile and CUDA graphs don't give a lossless speedup yet.</li>
   <li>Decide whether W1 and W4 ship as opt-in or stay default-on.</li>
   <li>Stage A re-run (2026-12-19): compile 1.076×, CUDA graphs 0.993×, <code>fuse_swiglu</code> 1.007×. Real speed now needs fused FP8, attention swap or step caching.</li>
-  <li>Peak memory is explained (eager FP8 prep, about 9 GB, now lazy). 38 GB still does not fit an RTX 5090: quantise or offload Qwen3-VL (<code>offload_text_encoder</code> added, not yet measured).</li>
+  <li>Peak memory is explained (eager FP8 prep, about 9 GB, now lazy). 38 GB is more than a 32 GB card holds: quantise or offload Qwen3-VL (<code>offload_text_encoder</code> added, not yet measured).</li>
   <li>Test NVFP4 and feature caching, which an external review proposed.</li>
 </ol>
 """)
@@ -140,7 +140,7 @@ page("quant.html", "quant.html", "Quantitative results", """
   <tr><td>compile + graphs</td><td class="n">3.001</td><td class="n">1.066×</td><td class="n">38.83</td><td class="lossy">178</td></tr>
   <tr><td><code>fuse_swiglu</code> (vs 4.717 s baseline)</td><td class="n">4.686</td><td class="n">1.007×</td><td class="n">n/a</td><td class="n">0</td></tr>
 </table>
-<p class="read">Lazy FP8 preparation explains the old 46.9 vs 38.3 GB peak (about 9 GB). Slicing <code>llm_cond_proj</code> and <code>final_layer</code> gave no measurable speedup. 38 GB still does not fit an RTX 5090.</p>
+<p class="read">Lazy FP8 preparation explains the old 46.9 vs 38.3 GB peak (about 9 GB). Slicing <code>llm_cond_proj</code> and <code>final_layer</code> gave no measurable speedup. 38 GB is more than a 32 GB card holds.</p>
 
 <h2>SDPA kernels at head_dim 256</h2>
 <table>
