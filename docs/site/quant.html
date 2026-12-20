@@ -100,6 +100,16 @@ a{color:var(--blue)}
 </table>
 <p class="read">Lazy FP8 preparation explains the old 46.9 vs 38.3 GB peak (about 9 GB). Slicing <code>llm_cond_proj</code> and <code>final_layer</code> gave no measurable speedup. 38 GB is more than a 32 GB card holds.</p>
 
+
+<h2>Fused FP8 SwiGLU (2026-12-20)</h2>
+<p class="read">Same card and setup. Reference = the seven original flags, 3.152 s (short prompt).</p>
+<table>
+  <tr><th>Config</th><th class="n">Time (s)</th><th class="n">Speedup</th><th class="n">Peak GB</th><th class="n">Pixels changed</th></tr>
+  <tr><td><code>fp8_fused_mlp</code></td><td class="n">2.610</td><td class="n">1.208×</td><td class="n">43.62</td><td class="lossy">96.6%</td></tr>
+  <tr><td><code>fp8_fused_mlp</code> + compile</td><td class="n">2.225</td><td class="n">1.417×</td><td class="n">43.62</td><td class="lossy">98.0%</td></tr>
+</table>
+<p class="read">Microbenchmarks: fused FP8 MLP 2.47 ms vs 4.07 ms bf16 per block. VAE compile saves 0.8%; step caching is not viable (residual changes 31–92% between steps); text-encoder offload is 4× slower and does not fit 32 GB.</p>
+
 <h2>SDPA kernels at head_dim 256</h2>
 <table>
   <tr><th>Backend</th><th class="n">No mask (ms per layer)</th><th class="n">With mask (ms per layer)</th></tr>

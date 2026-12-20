@@ -1,0 +1,67 @@
+W: https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2404/x86_64/InRelease: Key is stored in legacy trusted.gpg keyring (/etc/apt/trusted.gpg), see the DEPRECATION section in apt-key(8) for details.
+debconf: delaying package configuration, since apt-utils is not installed
+WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv
+name, driver_version
+NVIDIA RTX PRO 6000 Blackwell Server Edition, 620.73.04
+device NVIDIA RTX PRO 6000 Blackwell Server Edition
+
+(…)ion_pytorch_model.safetensors.index.json:   0%|          | 0.00/49.1k [00:00<?, ?B/s][A(…)ion_pytorch_model.safetensors.index.json: 100%|██████████| 49.1k/49.1k [00:00<00:00, 139MB/s]
+
+transformer/diffusion_pytorch_model-0000(…): reconstructing file:   0%|          |  0.00B / 9.97GB            [Atransformer/diffusion_pytorch_model-0000(…): downloading bytes:           |  0.00B            transformer/diffusion_pytorch_model-0000(…): downloading bytes: ▏         |  203MB, 13.7MB/s  transformer/diffusion_pytorch_model-0000(…): downloading bytes: ▊         |  750MB, 64.1MB/s  
+transformer/diffusion_pytorch_model-0000(…): reconstructing file:   4%|▍         |  402MB / 9.97GB, 1.57MB/s  [Atransformer/diffusion_pytorch_model-0000(…): downloading bytes: █▌        | 1.51GB,  124MB/s  
+transformer/diffusion_pytorch_model-0000(…): reconstructing file:  17%|█▋        | 1.74GB / 9.97GB,  149MB/s  [Atransformer/diffusion_pytorch_model-0000(…): downloading bytes: ██▍       | 2.47GB,  197MB/s  
+transformer/diffusion_pytorch_model-0000(…): reconstructing file:  30%|██▉       | 2.95GB / 9.97GB,  232MB/s  [Atransformer/diffusion_pytorch_model-0000(…): downloading bytes: ███▌      | 3.61GB,  275MB/s  
+transformer/diffusion_pytorch_model-0000(…): reconstructing file:  44%|████▍     | 4.43GB / 9.97GB,  325MB/s  [Atransformer/diffusion_pytorch_model-0000(…): downloading bytes: ████▉     | 4.96GB,  364MB/s  
+transformer/diffusion_pytorch_model-0000(…): reconstructing file:  62%|██████▏   | 6.17GB / 9.97GB,  438MB/s  [Atransformer/diffusion_pytorch_model-0000(…): downloading bytes: ██████▌   | 6.49GB,  460MB/s  
+transformer/diffusion_pytorch_model-0000(…): reconstructing file:  79%|███████▉  | 7.91GB / 9.97GB,  555MB/s  [Atransformer/diffusion_pytorch_model-0000(…): downloading bytes: ████████▏ | 8.20GB,  557MB/s  transformer/diffusion_pytorch_model-0000(…): downloading bytes: ██████████| 8.62GB,  580MB/s  transformer/diffusion_pytorch_model-0000(…): downloading bytes: ██████████| 8.62GB,  580MB/s  
+transformer/diffusion_pytorch_model-0000(…): reconstructing file: 100%|██████████| 9.97GB / 9.97GB,  688MB/s  
+
+transformer/diffusion_pytorch_model-0000(…): reconstructing file:   0%|          |  0.00B / 8.60GB            [Atransformer/diffusion_pytorch_model-0000(…): downloading bytes:           |  0.00B            
+transformer/diffusion_pytorch_model-0000(…): reconstructing file:  12%|█▏        | 1.07GB / 8.60GB, 32.7MB/s  [Atransformer/diffusion_pytorch_model-0000(…): downloading bytes: █▋        | 1.50GB,  117MB/s  
+transformer/diffusion_pytorch_model-0000(…): reconstructing file:  37%|███▋      | 3.22GB / 8.60GB,  282MB/s  [Atransformer/diffusion_pytorch_model-0000(…): downloading bytes: ████▍     | 3.78GB,  324MB/s  
+transformer/diffusion_pytorch_model-0000(…): reconstructing file:  71%|███████   | 6.10GB / 8.60GB,  491MB/s  [Atransformer/diffusion_pytorch_model-0000(…): downloading bytes: ███████▎  | 6.27GB,  506MB/s  transformer/diffusion_pytorch_model-0000(…): downloading bytes: ██████████| 7.45GB,  597MB/s  transformer/diffusion_pytorch_model-0000(…): downloading bytes: ██████████| 7.45GB,  597MB/s  
+transformer/diffusion_pytorch_model-0000(…): reconstructing file: 100%|██████████| 8.60GB / 8.60GB,  707MB/s  
+
+vae/diffusion_pytorch_model.safetensors: reconstructing file:   0%|          |  0.00B /  168MB            [Avae/diffusion_pytorch_model.safetensors: downloading bytes:           |  0.00B            vae/diffusion_pytorch_model.safetensors: downloading bytes: ██████████|  146MB, 14.0MB/s  vae/diffusion_pytorch_model.safetensors: downloading bytes: ██████████|  146MB, 14.0MB/s  
+vae/diffusion_pytorch_model.safetensors: reconstructing file: 100%|██████████|  168MB /  168MB, 16.4MB/s  
+
+tokenizer_config.json:   0%|          | 0.00/694 [00:00<?, ?B/s][Atokenizer_config.json: 100%|██████████| 694/694 [00:00<00:00, 5.64MB/s]
+
+tokenizer/tokenizer.json: reconstructing file:   0%|          |  0.00B / 11.4MB            [Atokenizer/tokenizer.json: downloading bytes:           |  0.00B            tokenizer/tokenizer.json: downloading bytes: ██████████| 3.40MB,  335kB/s  tokenizer/tokenizer.json: downloading bytes: ██████████| 3.40MB,  335kB/s  
+tokenizer/tokenizer.json: reconstructing file: 100%|██████████| 11.4MB / 11.4MB, 1.13MB/s  
+
+chat_template.jinja:   0%|          | 0.00/5.29k [00:00<?, ?B/s][Achat_template.jinja: 100%|██████████| 5.29k/5.29k [00:00<00:00, 35.2MB/s]
+
+config.json:   0%|          | 0.00/1.53k [00:00<?, ?B/s][Aconfig.json: 100%|██████████| 1.53k/1.53k [00:00<00:00, 13.3MB/s]
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+
+text_encoder/model.safetensors: reconstructing file:   0%|          |  0.00B / 16.3GB            [Atext_encoder/model.safetensors: downloading bytes:           |  0.00B            
+text_encoder/model.safetensors: reconstructing file:   2%|▏         |  264MB / 16.3GB            [Atext_encoder/model.safetensors: downloading bytes: ▏         |  325MB, 26.6MB/s  text_encoder/model.safetensors: downloading bytes: ▋         | 1.05GB, 61.4MB/s  
+text_encoder/model.safetensors: reconstructing file:   5%|▌         |  872MB / 16.3GB, 61.3MB/s  [Atext_encoder/model.safetensors: downloading bytes: ██▌       | 4.13GB,  339MB/s  
+text_encoder/model.safetensors: reconstructing file:  28%|██▊       | 4.63GB / 16.3GB,  321MB/s  [Atext_encoder/model.safetensors: downloading bytes: ████▎     | 7.00GB,  560MB/s  
+text_encoder/model.safetensors: reconstructing file:  47%|████▋     | 7.73GB / 16.3GB,  581MB/s  [Atext_encoder/model.safetensors: downloading bytes: ██████▏   | 10.1GB,  772MB/s  text_encoder/model.safetensors: downloading bytes: ████████▏ | 13.4GB,  984MB/s  
+text_encoder/model.safetensors: reconstructing file:  76%|███████▌  | 12.4GB / 16.3GB,  915MB/s  [Atext_encoder/model.safetensors: downloading bytes: ██████████| 14.2GB, 1.02GB/s  text_encoder/model.safetensors: downloading bytes: ██████████| 14.2GB, 1.02GB/s  
+text_encoder/model.safetensors: reconstructing file: 100%|██████████| 16.3GB / 16.3GB, 1.17GB/s  
+
+Loading weights:   0%|          | 0/749 [00:00<?, ?it/s][ALoading weights: 100%|██████████| 749/749 [00:00<00:00, 12759.93it/s]
+MICRO {"mlp_bf16_ms": 4.073}
+MICRO {"mlp_fp8_current_ms": 4.343}
+/opt/v/lib/python3.12/site-packages/triton/knobs.py:504: UserWarning: TRITON_DEFAULT_FP_FUSION is unset: defaulting to FP fusion ENABLED for backward compatibility in Triton 3.9. The default will change to DISABLED in Triton 3.10; set TRITON_DEFAULT_FP_FUSION=1 to keep fusion enabled or =0 to adopt the new default early and silence this warning.
+  warn_once(FP_FUSION_DEFAULT_WARNING)
+MICRO {"mlp_fp8_fused_fast0_ms": 2.596}
+MICRO {"mlp_fp8_fused_fast0_rel_err": 0.04724}
+MICRO {"mlp_fp8_fused_fast1_ms": 2.473}
+MICRO {"mlp_fp8_fused_fast1_rel_err": 0.04724}
+MICRO {"sdpa_flash_ms": 1.134}
+MICRO {"sageattn_ms": "unavailable: ModuleNotFoundError"}
+MICRO {"vae_decode_eager_ms": 84.681}
+MICRO {"vae_decode_cl_compile_ms": 60.056}
+MICRO {"vae_decode_cl_compile_maxdiff": 0.0391}
+/code/src/ideogram4/pipeline_ideogram4_6.py:764: FutureWarning: `past_key_values` is deprecated and will be removed in version 5.40.0 for `create_causal_mask`. Use `cache` instead.
+  causal_mask = create_causal_mask(
+/opt/v/lib/python3.12/site-packages/transformers/modeling_layers.py:124: FutureWarning: `past_key_values` is deprecated and will be removed in version 5.40.0 for `Qwen3VLTextDecoderLayer.forward`. Use `cache` instead.
+  return forward(self, *args, **kwargs)
+MICRO {"stepcache_rel_h0_between_steps": [0.0765, 0.0558, 0.0488, 0.0531, 0.0632, 0.0816, 0.1071, 0.1422, 0.1829, 0.2152, 0.2053]}
+MICRO {"stepcache_rel_residual_between_steps": [0.924, 0.7792, 0.5509, 0.3938, 0.3327, 0.3067, 0.3042, 0.3375, 0.3994, 0.449, 0.5264]}
+MICRO {"offload": {"off_s": 3.191, "off_peak_gb": 39.56, "on_s": 13.952, "on_peak_gb": 38.23, "max_pixel_diff": 0}}
+Hint: If the job is still running, use `hf jobs logs -f OnePunchMonk101010/6b26cf47b24e6835cb5b39fe` to stream new logs until it completes.

@@ -103,6 +103,35 @@ Findings:
 - `fuse_swiglu`: 1.007×, pixel diff 0 in this run. The GEMMs are compute bound, so one wider GEMM gains little.
 - `cuda_graphs` stays at no gain: the step is GPU bound, not launch bound.
 - `compile_transformer` gives 1.076× here, 1.096× earlier, and changes output.
-- 38 GB peak is more than a 32 GB card holds. `offload_text_encoder` is the first step toward that and is not yet measured.
+- 38 GB peak is more than a 32 GB card holds. `offload_text_encoder` was tried and removed (section 8).
+
+## 8. Fused FP8 SwiGLU and ceiling microbenchmarks (2026-12-20)
+
+Hardware: RTX PRO 6000 (96 GB), HF Jobs. 1024², bf16, 12 steps, seed 0 (single seed), median of 3. Logs: `results/fp8_fused_rtxpro6000_log.txt`, `results/micro_ceilings_rtxpro6000_log.txt`.
+
+New flag `fp8_fused_mlp`: one fused quantise plus one `w13` GEMM, then one quantise plus one `w2` GEMM, fast accumulation. Lossy.
+
+| Config | Time (s) | Speedup | Peak GB | Max diff | Pixels changed |
+|---|---:|---:|---:|---:|---:|
+| Reference (seven flags), short | 3.152 | 1.000× | 37.84 | 0 | 0% |
+| `fp8_fused_mlp`, short | 2.610 | 1.208× | 43.62 | 202 | 96.6% |
+| `fp8_fused_mlp` + compile, short | 2.225 | 1.417× | 43.62 | 193 | 98.0% |
+| Reference, medium | 3.173 | 1.000× | 43.63* | 0 | 0% |
+| `fp8_fused_mlp`, medium | 2.627 | 1.208× | 43.63 | 225 | 98.6% |
+| `fp8_fused_mlp` + compile, medium | 2.232 | 1.422× | 43.63 | 225 | 98.4% |
+
+*Peak includes FP8 buffers left from the earlier config. Peak rises about 5.8 GB because the fused FP8 weights sit next to the bf16 ones.
+
+Ceiling microbenchmarks (one block, 4196 tokens):
+
+| Item | Result | Verdict |
+|---|---|---|
+| MLP, bf16 vs current FP8 vs fused FP8 | 4.073 ms, 4.343 ms, 2.473 ms (fast accum) | fused FP8 is 1.65× on the MLP; built into `fp8_fused_mlp`. Rel. error 4.7% per MLP |
+| SDPA flash at head_dim 256 | 1.134 ms | `sageattention` is not installed; not measured |
+| VAE decode, eager vs channels_last + compile | 84.7 ms vs 60.1 ms (max diff 0.039) | saves 25 ms of 3.2 s (0.8%); not worth it |
+| Step caching: relative change of the layer 1-33 residual between steps | 0.31–0.92 | too large to reuse; not pursued |
+| `offload_text_encoder` | 13.95 s vs 3.19 s, peak 38.23 vs 39.56 GB | 4× slower and no fit on 32 GB, because the DiT is resident during the encode. Removed |
+
+Not done: NVFP4, a 2nd-order solver, `sageattention`/FA3. They need new dependencies or a visual quality check and are not measured.
 
 Raw logs: `results/`.

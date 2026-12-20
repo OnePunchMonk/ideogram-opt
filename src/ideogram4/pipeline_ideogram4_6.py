@@ -741,12 +741,6 @@ class Ideogram4_6Pipeline:
     }
     return inputs  # type: ignore[return-value]
 
-  def _place_text_encoder(self, device: torch.device) -> None:
-    """Move Qwen3-VL to ``device`` if it is not there already (idempotent)."""
-    current = next(self.text_encoder.parameters()).device
-    if current.type != torch.device(device).type:
-      self.text_encoder.to(device)
-
   def _get_qwen3_vl_embeddings(
     self,
     token_ids: torch.Tensor,
@@ -917,7 +911,7 @@ class Ideogram4_6Pipeline:
     sdpa_backend: str | bool = False,
     fp8_linear: bool = False,
     fuse_swiglu: bool = False,
-    offload_text_encoder: bool = False,
+    fp8_fused_mlp: bool = False,
   ) -> list[Image.Image]:
     """Generate images for the given prompts.
 
@@ -974,10 +968,8 @@ class Ideogram4_6Pipeline:
     - ``fuse_swiglu``: run SwiGLU ``w1``/``w3`` as one GEMM over a fused weight
       (views of one tensor, no extra memory). Unmeasured; one bf16 GEMM-shape change,
       so not assumed bit-exact.
-    - ``offload_text_encoder``: after the text encode, move Qwen3-VL to CPU and free
-      its VRAM for the DiT (for 32 GB cards); it returns to the GPU on the next
-      call. Output is unchanged; costs one PCIe copy per call. Not for 4-bit
-      (bitsandbytes) encoders.
+    - ``fp8_fused_mlp``: SwiGLU as fused-quant W8A8 (one quantise + one ``w13`` GEMM,
+      one quantise + one ``w2`` GEMM, fast accumulation). Lossy.
     - ``fp8_linear``: run the DiT block QKV, output, and SwiGLU linears as
       rowwise-dynamic W8A8 FP8 matmuls. AdaLN, norms, patch projections, the
       final layer, and ``llm_cond_proj`` remain in the model dtype. This is
@@ -1021,7 +1013,6 @@ class Ideogram4_6Pipeline:
       cond_len = inputs["cond_len"]
       latent_dim = self.conditional_transformer.config.in_channels
 
-      self._place_text_encoder(self.device)
       llm_features = self._encode_text(
         inputs["token_ids"],
         inputs["text_position_ids"],
@@ -1031,13 +1022,9 @@ class Ideogram4_6Pipeline:
         single_stack_reshape=inference_mode_call,
       )
 
-      if offload_text_encoder:
-        self._place_text_encoder(torch.device("cpu"))
-        if self.device.type == "cuda":
-          torch.cuda.empty_cache()
-
       transformer = self.conditional_transformer
       transformer.set_fused_swiglu(fuse_swiglu)
+      transformer.set_fp8_fused_mlp(fp8_fused_mlp)
       if fp8_linear:
         transformer.prepare_fp8_linears()  # idempotent; before any compile/graph capture
       param_dtype = (
@@ -1224,6 +1211,7 @@ class Ideogram4_6Pipeline:
       bool(compile_transformer),
       fp8_linear,
       self.conditional_transformer.layers[0].feed_forward.fused,
+      self.conditional_transformer.layers[0].feed_forward.fp8_fused,
       llm_features.dtype,
       precomputed_llm_cond is not None,
       cos is not None and sin is not None,

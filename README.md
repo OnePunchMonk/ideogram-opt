@@ -17,6 +17,8 @@ Two flags give almost all of the speedup: W1 `truncate_llm_encode` (1.065×) and
 
 Stage A re-run (2026-12-19, same card): `torch.compile` 1.076×, CUDA graphs 0.993×, `fuse_swiglu` 1.007×. FP8 weights are now prepared lazily, which removes about 9 GB of peak memory when `fp8_linear` is off (46.9 to 38.2 GB). 38 GB is more than a 32 GB card holds.
 
+Fused FP8 SwiGLU (`fp8_fused_mlp`, lossy): 1.208× alone, 1.417× with `compile_transformer` (reference 3.152 s, short prompt, same card). Peak memory rises about 5.8 GB.
+
 Full numbers: [docs/RESULTS_QUANT.md](docs/RESULTS_QUANT.md). Images: [docs/RESULTS_QUAL.md](docs/RESULTS_QUAL.md).
 
 ## Documents

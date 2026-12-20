@@ -83,8 +83,8 @@ page("index.html", "index.html", "Ideogram-4.6-dev: inference optimisation", """
 <ol class="read">
   <li>Make the lossless path faster. Compile and CUDA graphs don't give a lossless speedup yet.</li>
   <li>Decide whether W1 and W4 ship as opt-in or stay default-on.</li>
-  <li>Stage A re-run (2026-12-19): compile 1.076×, CUDA graphs 0.993×, <code>fuse_swiglu</code> 1.007×. Real speed now needs fused FP8, attention swap or step caching.</li>
-  <li>Peak memory is explained (eager FP8 prep, about 9 GB, now lazy). 38 GB is more than a 32 GB card holds: quantise or offload Qwen3-VL (<code>offload_text_encoder</code> added, not yet measured).</li>
+  <li>Stage A re-run (2026-12-19): compile 1.076×, CUDA graphs 0.993×, <code>fuse_swiglu</code> 1.007×. Fused FP8 SwiGLU now gives 1.21× (1.42× with compile), lossy. Step caching and VAE compile were ruled out by microbenchmarks.</li>
+  <li>Peak memory is explained (eager FP8 prep, about 9 GB, now lazy). 38 GB is more than a 32 GB card holds: quantise or offload Qwen3-VL (offloading Qwen3-VL was tried: 4× slower, no fit).</li>
   <li>Test NVFP4 and feature caching, which an external review proposed.</li>
 </ol>
 """)
@@ -141,6 +141,16 @@ page("quant.html", "quant.html", "Quantitative results", """
   <tr><td><code>fuse_swiglu</code> (vs 4.717 s baseline)</td><td class="n">4.686</td><td class="n">1.007×</td><td class="n">n/a</td><td class="n">0</td></tr>
 </table>
 <p class="read">Lazy FP8 preparation explains the old 46.9 vs 38.3 GB peak (about 9 GB). Slicing <code>llm_cond_proj</code> and <code>final_layer</code> gave no measurable speedup. 38 GB is more than a 32 GB card holds.</p>
+
+
+<h2>Fused FP8 SwiGLU (2026-12-20)</h2>
+<p class="read">Same card and setup. Reference = the seven original flags, 3.152 s (short prompt).</p>
+<table>
+  <tr><th>Config</th><th class="n">Time (s)</th><th class="n">Speedup</th><th class="n">Peak GB</th><th class="n">Pixels changed</th></tr>
+  <tr><td><code>fp8_fused_mlp</code></td><td class="n">2.610</td><td class="n">1.208×</td><td class="n">43.62</td><td class="lossy">96.6%</td></tr>
+  <tr><td><code>fp8_fused_mlp</code> + compile</td><td class="n">2.225</td><td class="n">1.417×</td><td class="n">43.62</td><td class="lossy">98.0%</td></tr>
+</table>
+<p class="read">Microbenchmarks: fused FP8 MLP 2.47 ms vs 4.07 ms bf16 per block. VAE compile saves 0.8%; step caching is not viable (residual changes 31–92% between steps); text-encoder offload is 4× slower and does not fit 32 GB.</p>
 
 <h2>SDPA kernels at head_dim 256</h2>
 <table>

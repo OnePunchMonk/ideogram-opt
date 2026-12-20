@@ -32,7 +32,7 @@ Always on, no flag: `llm_cond_proj` runs on LLM-token rows only, and `final_laye
 | `sdpa_backend` | `auto`, `flash` or `cudnn` for SDPA | `flash` changes output when the mask is removed |
 | `fp8_linear` | Rowwise W8A8 FP8 for QKV, O and SwiGLU. Weights are prepared on the first call, not at load | changes; slower on this card |
 | `fuse_swiglu` | `w1` and `w3` as one GEMM over a fused weight (views, no extra memory) | none in the measured run (diff 0); 1.007× |
-| `offload_text_encoder` | Qwen3-VL moves to CPU after the text encode, back on the next call. For 32 GB cards. Not for 4-bit encoders | none; speed and VRAM not yet measured |
+| `fp8_fused_mlp` | SwiGLU as fused-quant W8A8 (`w13` + `w2`, fast accumulation) | changes; 1.208× alone, 1.417× with `compile_transformer` |
 
 ## W1 and W4: what is known
 

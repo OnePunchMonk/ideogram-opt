@@ -203,6 +203,34 @@ class Ideogram4_6Attention(nn.Module):
     return dynamic_fp8_linear(self.o, out) if fp8_linear else self.o(out)
 
 
+_FP8_MAX = 448.0
+
+
+def _fp8_quant_rowwise(x: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
+  xf = x.float()
+  scale = xf.abs().amax(-1, keepdim=True).clamp(min=1e-12) / _FP8_MAX
+  return (xf / scale).clamp(-_FP8_MAX, _FP8_MAX).to(torch.float8_e4m3fn), scale
+
+
+_fp8_quant_compiled = None
+
+
+def _fp8_mm(x: torch.Tensor, w_fp8: torch.Tensor, w_scale: torch.Tensor) -> torch.Tensor:
+  """Rowwise W8A8 matmul x @ w.T. Fused-quant + fast accum on CUDA; dequant fallback elsewhere."""
+  global _fp8_quant_compiled
+  if x.device.type == "cuda" and hasattr(torch, "_scaled_mm"):
+    if _fp8_quant_compiled is None:
+      _fp8_quant_compiled = torch.compile(_fp8_quant_rowwise)
+    xq, xs = _fp8_quant_compiled(x)
+    out = torch._scaled_mm(
+      xq, w_fp8.t(), scale_a=xs, scale_b=w_scale.unsqueeze(0),
+      out_dtype=x.dtype, use_fast_accum=True,
+    )
+    return out[0] if isinstance(out, tuple) else out
+  xq, xs = _fp8_quant_rowwise(x)
+  return F.linear((xq.float() * xs).to(x.dtype), (w_fp8.float() * w_scale.unsqueeze(1)).to(x.dtype))
+
+
 class Ideogram4_6MLP(nn.Module):
   def __init__(self, dim: int, hidden_dim: int) -> None:
     super().__init__()
@@ -210,6 +238,7 @@ class Ideogram4_6MLP(nn.Module):
     self.w2 = nn.Linear(hidden_dim, dim, bias=False)
     self.w3 = nn.Linear(dim, hidden_dim, bias=False)
     self.fused = False  # set by Ideogram4_6Transformer.set_fused_swiglu
+    self.fp8_fused = False  # set by Ideogram4_6Transformer.set_fp8_fused_mlp
 
   def fuse(self) -> None:
     """Re-point w1.weight / w3.weight at views of one (2H, D) tensor (no extra memory)."""
@@ -220,7 +249,29 @@ class Ideogram4_6MLP(nn.Module):
     self.w3.weight.data = w13[self.w1.out_features :]
     self._w13 = w13
 
+  def prepare_fp8_fused(self) -> None:
+    """Cache the FP8 weights as one (2H, D) ``w13`` plus ``w2``. Idempotent."""
+    if getattr(self, "_fp8_w13", None) is not None:
+      return
+    for lin in (self.w1, self.w2, self.w3):
+      prepare_dynamic_fp8_linear(lin)
+    self._fp8_w13 = torch.cat([self.w1._fp8_weight, self.w3._fp8_weight])
+    self._fp8_s13 = torch.cat([self.w1._fp8_weight_scale, self.w3._fp8_weight_scale])
+    # The per-linear buffers are no longer needed by this path; drop them to keep memory flat.
+    del self.w1._fp8_weight, self.w3._fp8_weight
+
+  def _fp8_fused_forward(self, x: torch.Tensor) -> torch.Tensor:
+    """W8A8 SwiGLU: one quantise + one w13 GEMM, one quantise + one w2 GEMM."""
+    shape = x.shape
+    x2 = x.reshape(-1, shape[-1])
+    h = _fp8_mm(x2, self._fp8_w13, self._fp8_s13)
+    h1, h3 = h.chunk(2, dim=-1)
+    out = _fp8_mm(F.silu(h1) * h3, self.w2._fp8_weight, self.w2._fp8_weight_scale)
+    return out.reshape(*shape[:-1], out.shape[-1])
+
   def forward(self, x: torch.Tensor, *, fp8_linear: bool = False) -> torch.Tensor:
+    if self.fp8_fused:
+      return self._fp8_fused_forward(x)
     if self.fused and not fp8_linear:
       h1, h3 = F.linear(x, self._w13).chunk(2, dim=-1)
       return self.w2(F.silu(h1) * h3)
@@ -552,6 +603,13 @@ class Ideogram4_6Transformer(nn.Module):
       h = h[:, output_start:]
     out = self.final_layer(h, c=adaln_input)
     return out.to(torch.float32)
+
+  def set_fp8_fused_mlp(self, enabled: bool) -> None:
+    """Run each block's SwiGLU as fused-quant W8A8 (``w13`` + ``w2``). Lossy; flag-off path unchanged."""
+    for layer in self.layers:
+      if enabled:
+        layer.feed_forward.prepare_fp8_fused()
+      layer.feed_forward.fp8_fused = enabled
 
   def set_fused_swiglu(self, enabled: bool) -> None:
     """Run w1 and w3 as one GEMM (``w13``). Idempotent; flag-off path unchanged."""

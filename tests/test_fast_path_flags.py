@@ -401,15 +401,18 @@ def test_fused_swiglu_matches_and_toggles():
   assert torch.equal(off, expected)
 
 
-# offload_text_encoder helper: idempotent move, parameters keep their values.
-def test_place_text_encoder_is_idempotent():
-  from types import SimpleNamespace
-
-  from ideogram4.pipeline_ideogram4_6 import Ideogram4_6Pipeline
-
-  enc = torch.nn.Linear(4, 4)
-  before = enc.weight.detach().clone()
-  stub = SimpleNamespace(text_encoder=enc)
-  Ideogram4_6Pipeline._place_text_encoder(stub, torch.device("cpu"))
-  Ideogram4_6Pipeline._place_text_encoder(stub, torch.device("cpu"))
-  assert torch.equal(enc.weight, before)
+# fp8_fused_mlp: fused W8A8 SwiGLU stays close to bf16 on the tiny model (lossy) and toggles off exactly.
+def test_fp8_fused_mlp_close_and_toggles():
+  torch.manual_seed(0)
+  config = _tiny_transformer_config()
+  transformer = Ideogram4_6Transformer(config).eval()
+  inputs = _random_transformer_inputs(config)
+  with torch.no_grad():
+    expected = transformer(**inputs)
+    transformer.set_fp8_fused_mlp(True)
+    fused = transformer(**inputs)
+    transformer.set_fp8_fused_mlp(False)
+    off = transformer(**inputs)
+  rel = ((fused - expected).norm() / expected.norm()).item()
+  assert rel < 0.3
+  assert torch.equal(off, expected)

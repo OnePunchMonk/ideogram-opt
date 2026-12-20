@@ -68,8 +68,8 @@ a{color:var(--blue)}
 <ol class="read">
   <li>Make the lossless path faster. Compile and CUDA graphs don't give a lossless speedup yet.</li>
   <li>Decide whether W1 and W4 ship as opt-in or stay default-on.</li>
-  <li>Stage A re-run (2026-12-19): compile 1.076×, CUDA graphs 0.993×, <code>fuse_swiglu</code> 1.007×. Real speed now needs fused FP8, attention swap or step caching.</li>
-  <li>Peak memory is explained (eager FP8 prep, about 9 GB, now lazy). 38 GB is more than a 32 GB card holds: quantise or offload Qwen3-VL (<code>offload_text_encoder</code> added, not yet measured).</li>
+  <li>Stage A re-run (2026-12-19): compile 1.076×, CUDA graphs 0.993×, <code>fuse_swiglu</code> 1.007×. Fused FP8 SwiGLU now gives 1.21× (1.42× with compile), lossy. Step caching and VAE compile were ruled out by microbenchmarks.</li>
+  <li>Peak memory is explained (eager FP8 prep, about 9 GB, now lazy). 38 GB is more than a 32 GB card holds: quantise or offload Qwen3-VL (offloading Qwen3-VL was tried: 4× slower, no fit).</li>
   <li>Test NVFP4 and feature caching, which an external review proposed.</li>
 </ol>
 
