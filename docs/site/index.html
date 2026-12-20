@@ -57,6 +57,8 @@ a{color:var(--blue)}
   <div class="stat"><b>61–97%</b><span>of pixels change with all on, on detailed prompts</span></div>
 </div>
 <div class="note warn"><b>Speed and fidelity trade off.</b> Almost all of the speedup comes from W1 and W4, and both change the output. Layout and text survive; fine detail, edges and colour tone do not. The goal is maximum speed on the RTX PRO 6000, so these flags stay on by default, and the trade-off is measured rather than hidden.</div>
+<h2>Before and after</h2>
+<figure><img src="diagrams/prepost_4prompts.png" alt="Before and after, four prompts"><figcaption>Same prompt and seed. Before = all flags off (about 4.7 s). After = seven flags, <code>fp8_fused_mlp</code> and <code>compile_transformer</code> (about 2.2 s, 2.1×). Text holds; layout and fine detail can shift. RTX PRO 6000, seed 0, single seed.</figcaption></figure>
 <h2>Read by topic</h2>
 <div class="cards">
   <a class="card" href="quant.html"><b>Quantitative results</b><span>Per-flag timings, candidates, SDPA, FP8, magic prompt, open items.</span></a>

@@ -24,3 +24,4 @@ Same seed, same prompt, baseline (all flags off) vs each config. Images are in `
 - `lossy_crops.png`: zoomed worst-block crops with absolute difference.
 - `qualitative_grid.png`: earlier fox and sign prompts.
 - `qualitative_fp8_fused.png`: fox and a sign prompt ("OPEN LATE"), reference vs `fp8_fused_mlp` vs `fp8_fused_mlp` + compile. Seed 0, RTX PRO 6000, 1024². Composition and the sign text hold in all three; fine texture differs (96–98% of pixels change). Single seed, two prompts, judged by eye.
+- `prepost_4prompts.png`: before (all flags off) vs after (seven flags + `fp8_fused_mlp` + `compile_transformer`) with a difference map, four prompts. Seed 0, RTX PRO 6000, 1024². Times 4.7-4.8 s to 2.23-2.24 s. Text holds; layout and fine detail can shift. Single seed.
