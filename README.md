@@ -21,6 +21,8 @@ Fused FP8 SwiGLU (`fp8_fused_mlp`, lossy): 1.208× alone, 1.417× with `compile_
 
 Fewer steps (`num_steps`): 10 steps 1.18×, 8 steps 1.46×, but the image changes (different layout at 8 steps). A 2nd-order multistep solver was measured worse than Euler and removed.
 
+Training-free layer skipping (up to 2.0× faster) destroys the image (PSNR 4–10 dB); repeating layers is slower and changes the image. Not viable without training.
+
 Full numbers: [docs/RESULTS_QUANT.md](docs/RESULTS_QUANT.md). Images: [docs/RESULTS_QUAL.md](docs/RESULTS_QUAL.md).
 
 ## Documents

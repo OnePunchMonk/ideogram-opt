@@ -170,3 +170,26 @@ Findings:
 
 Raw logs: `results/`.
 
+## 11. Training-free layer skipping and repeating (2026-12-20)
+
+Hardware: RTX PRO 6000 (96 GB), HF Jobs. 1024², bf16, 12 steps, seed 0 (single seed), median of 2, all seven original flags on. PSNR is against the full 34-layer image. Log: `results/layer_schedule_rtxpro6000_log.txt`. Images: `docs/diagrams/qualitative_layer_schedule.png`.
+
+| Schedule | Layers | Time fox / text (s) | Speedup | PSNR fox / text (dB) |
+|---|---:|---|---:|---|
+| full | 34 | 3.159 / 3.218 | 1.00× | reference |
+| skip 14-20 | 28 | 2.663 / 2.685 | 1.19× | 10.2 / 10.4 |
+| skip 12-22 | 24 | 2.308 / 2.312 | 1.37× | 9.3 / 8.2 |
+| skip 24-32 | 26 | 2.480 / 2.492 | 1.27× | 4.4 / 7.0 |
+| skip 8-26 | 16 | 1.572 / 1.577 | 2.0× | 8.4 / 5.1 |
+| repeat 12-22 ×2 | 44 | 4.095 / 4.130 | 0.77× | 13.8 / 11.9 |
+| repeat 8-26 ×2 | 52 | 4.795 / 4.865 | 0.66× | 12.3 / 11.6 |
+| repeat 4-30 ×2 | 60 | 5.562 / 5.589 | 0.57× | 16.1 / 10.2 |
+
+Findings:
+
+- Skipping layers saves time in proportion, but every skip destroys the image (PSNR 4–10 dB): the output becomes texture or an unrelated scene, and the sign text is gone. Not viable without training.
+- Repeating a middle block gives a coherent but different image and is slower, so it is not a speed idea.
+- The two weight-tied schedules in the first run were identical to the full schedule (a bug in the schedule formula) and were removed.
+
+Raw logs: `results/`.
+

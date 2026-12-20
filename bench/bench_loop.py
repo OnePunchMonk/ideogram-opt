@@ -6,7 +6,7 @@ the optimised package (its fast-path flags default on; the base package has none
 Reports latency, PSNR and max/mean pixel diff. Weights are NOT trained for
 looping, so quality loss is expected; this measures how much.
 """
-import argparse, json, statistics, time
+import argparse, base64, io, json, statistics, time
 import numpy as np
 import torch
 from ideogram4.pipeline_ideogram4_6 import Ideogram4_6Pipeline
@@ -21,12 +21,10 @@ def schedules():
   # Extra passes over a middle block (more compute, same weights).
   for a, b, k in [(8, 26, 2), (12, 22, 2), (12, 22, 3), (4, 30, 2)]:
     yield f"repeat_{a}-{b}_x{k}", rng(0, a) + rng(a, b) * k + rng(b, N)
-  # Weight-tied: fewer unique layers, the block looped to keep depth 34.
-  for a, b in [(10, 18), (8, 24)]:
-    reps = (N - a - (N - b)) // (b - a)
-    yield f"tied_{a}-{b}_x{reps}", rng(0, a) + rng(a, b) * reps + rng(b, N)
+  # (A weight-tied schedule that keeps depth 34 is the full schedule, so it was dropped.)
   # Cheaper: skip a middle block (the lower bound on what looping can recover).
-  yield "skip_12-22", rng(0, 12) + rng(22, N)
+  for a, b in [(12, 22), (14, 20), (8, 26), (24, 32)]:
+    yield f"skip_{a}-{b}", rng(0, a) + rng(b, N)
 
 
 def psnr(a, b):
@@ -38,12 +36,11 @@ def main():
   ap = argparse.ArgumentParser()
   ap.add_argument("--size", type=int, default=1024)
   ap.add_argument("--runs", type=int, default=2)
-  ap.add_argument("--out", default="loop_out")
+  ap.add_argument("--out", default="/tmp/loop_out")
   a = ap.parse_args()
   import os; os.makedirs(a.out, exist_ok=True)
   prompts = {
     "fox": "a red fox standing in fresh snow at dawn, photograph",
-    "market": "a wide editorial photo of a rain-soaked night market, neon signs in Chinese and English, steam rising from food stalls, a girl with a yellow umbrella looking at a menu board, 35mm film",
     "text": 'a bakery storefront with a hand-painted sign reading "FRESH BREAD DAILY"',
   }
   pipe = Ideogram4_6Pipeline.from_pretrained(device="cuda", dtype=torch.bfloat16)
@@ -69,6 +66,8 @@ def main():
       res[f"{pname}/{sname}"] = r
       img.save(f"{a.out}/{pname}__{sname}.png")
       print(json.dumps({f"{pname}/{sname}": r}), flush=True)
+      buf = io.BytesIO(); img.convert("RGB").save(buf, "JPEG", quality=85)
+      print(f"IMG_BEGIN {pname} {sname}", flush=True); print(base64.b64encode(buf.getvalue()).decode(), flush=True); print("IMG_END", flush=True)
   print("device", torch.cuda.get_device_name(0))
   json.dump(res, open(f"{a.out}/summary.json", "w"), indent=1)
 

@@ -173,6 +173,16 @@ page("quant.html", "quant.html", "Quantitative results", """
 </table>
 <p class="read">AB2 is worse than Euler at every step count and was removed. Fewer steps changes the layout, not just texture (at 8 steps the fox faces the other way), so it is a speed option that gives a different sample. Seed 0, RTX PRO 6000, single seed, PSNR vs 12-step Euler.</p>
 
+<h2>Training-free layer skipping and repeating (2026-12-20)</h2>
+<table>
+  <tr><th>Schedule</th><th class="n">Layers</th><th class="n">Speedup</th><th class="n">PSNR fox / text (dB)</th></tr>
+  <tr><td>skip 14-20</td><td class="n">28</td><td class="n">1.19×</td><td class="lossy">10.2 / 10.4</td></tr>
+  <tr><td>skip 12-22</td><td class="n">24</td><td class="n">1.37×</td><td class="lossy">9.3 / 8.2</td></tr>
+  <tr><td>skip 8-26</td><td class="n">16</td><td class="n">2.0×</td><td class="lossy">8.4 / 5.1</td></tr>
+  <tr><td>repeat 12-22 ×2</td><td class="n">44</td><td class="n">0.77×</td><td class="n">13.8 / 11.9</td></tr>
+</table>
+<p class="read">Skipping layers saves time but destroys the image (texture or an unrelated scene). Repeating gives a coherent but different, slower image. Not viable without training. Seed 0, RTX PRO 6000, single seed.</p>
+
 <h2>SDPA kernels at head_dim 256</h2>
 <table>
   <tr><th>Backend</th><th class="n">No mask (ms per layer)</th><th class="n">With mask (ms per layer)</th></tr>
@@ -201,7 +211,7 @@ page("quant.html", "quant.html", "Quantitative results", """
   <tr><td>Peak memory, baseline</td><td>46.9 GB on main vs 38.3 GB earlier. Explained: FP8 weights were prepared at load (about 9 GB). Now lazy; baseline peak is 38.2 GB.</td></tr>
   <tr><td>SDPA on main</td><td>Availability and per-layer tables match the table above.</td></tr>
 </table>
-<p class="note">Resolved in the 2026-12-19 re-run: all seven flags without FP8 give 3.183 s (short) and 3.213 s (medium), matching 3.186 s. Fewer steps and a 2nd-order solver were measured: steps scale linearly, AB2 is worse than Euler.</p>
+<p class="note">Resolved in the 2026-12-19 re-run: all seven flags without FP8 give 3.183 s (short) and 3.213 s (medium), matching 3.186 s. Fewer steps and a 2nd-order solver were measured: steps scale linearly, AB2 is worse than Euler. Training-free layer skipping breaks the image.</p>
 """)
 
 # ---------- qualitative ----------
@@ -231,6 +241,9 @@ page("qual.html", "qual.html", "Qualitative results", """
 
 <h2>Fewer steps and AB2 vs 12-step Euler</h2>
 <figure><img src="diagrams/qualitative_solver.png" alt="Solver and step count grid"><figcaption>Seed 0, RTX PRO 6000, 1024². Fewer steps changes the scene; the sign text stays legible.</figcaption></figure>
+
+<h2>Layer skipping and repeating vs full 34 layers</h2>
+<figure><img src="diagrams/qualitative_layer_schedule.png" alt="Layer schedule grid"><figcaption>Seed 0, RTX PRO 6000, 1024². Skipping layers breaks the image; repeating gives a different one.</figcaption></figure>
 
 <h2>Where the change lands</h2>
 <figure><img src="diagrams/lossy_crops.png" alt="Worst block crops"><figcaption>Zoomed worst 64 px block for two prompts, with absolute difference. The fox treeline shifts; the shopfront door frame and cornice shift; the sign text does not.</figcaption></figure>
