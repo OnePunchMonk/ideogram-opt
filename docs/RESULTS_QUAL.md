@@ -23,3 +23,4 @@ Same seed, same prompt, baseline (all flags off) vs each config. Images are in `
 - `eval_grid_2.png`: product label, crowd, menu board, interior.
 - `lossy_crops.png`: zoomed worst-block crops with absolute difference.
 - `qualitative_grid.png`: earlier fox and sign prompts.
+- `qualitative_fp8_fused.png`: fox and a sign prompt ("OPEN LATE"), reference vs `fp8_fused_mlp` vs `fp8_fused_mlp` + compile. Seed 0, RTX PRO 6000, 1024². Composition and the sign text hold in all three; fine texture differs (96–98% of pixels change). Single seed, two prompts, judged by eye.

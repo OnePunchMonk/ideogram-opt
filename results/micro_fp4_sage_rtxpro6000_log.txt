@@ -1,0 +1,31 @@
+W: https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2404/x86_64/InRelease: Key is stored in legacy trusted.gpg keyring (/etc/apt/trusted.gpg), see the DEPRECATION section in apt-key(8) for details.
+debconf: delaying package configuration, since apt-utils is not installed
+WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv
+Using Python 3.12.3 environment at: /opt/v
+Resolved 2 packages in 67ms
+Downloading torchao (3.2MiB)
+ Downloaded torchao
+Prepared 2 packages in 85ms
+Installed 2 packages in 34ms
+ + sageattention==1.0.6
+ + torchao==0.18.0
+name, driver_version
+NVIDIA RTX PRO 6000 Blackwell Server Edition, 620.73.04
+device NVIDIA RTX PRO 6000 Blackwell Server Edition torch 2.16.0+cu132
+MICRO {"mlp_bf16_ms": 4.056}
+/opt/v/lib/python3.12/site-packages/torchao/quantization/quant_api.py:1542: SyntaxWarning: invalid escape sequence '\.'
+  """Configuration class for applying different quantization configs to modules or parameters based on their fully qualified names (FQNs).
+W1220 17:15:02.377000 1496 torch/utils/_pytree.py:652] <enum 'KernelPreference'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+MICRO {"torchao": "0.18.0"}
+W1220 17:15:02.454000 1496 torch/utils/_pytree.py:652] <enum 'ScaleCalculationMode'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+MICRO {"mlp_nvfp4_{'use_triton_kernel': True}": "error: AssertionError: mslk is required for NVFP4 triton quantization. Install from https://github.com/meta-pytorch/MSLK"}
+MICRO {"mlp_nvfp4_{'use_triton_kernel': False}_ms": 10.932}
+MICRO {"mlp_nvfp4_{'use_triton_kernel': False}_rel_err": 0.2455}
+/opt/v/lib/python3.12/site-packages/torch/_functorch/_aot_autograd/autograd_cache.py:823: UserWarning: NVFP4Tensor does not implement _stable_hash_for_caching. For PT2-compatible tensor subclasses, it is recommended to implement _stable_hash_for_caching(self) -> str for stable AOT autograd caching.
+  warn_once(
+/opt/v/lib/python3.12/site-packages/triton/knobs.py:504: UserWarning: TRITON_DEFAULT_FP_FUSION is unset: defaulting to FP fusion ENABLED for backward compatibility in Triton 3.9. The default will change to DISABLED in Triton 3.10; set TRITON_DEFAULT_FP_FUSION=1 to keep fusion enabled or =0 to adopt the new default early and silence this warning.
+  warn_once(FP_FUSION_DEFAULT_WARNING)
+MICRO {"mlp_nvfp4_{'use_triton_kernel': False}_compiled_ms": 1.629}
+MICRO {"sdpa_flash_ms": 1.125}
+MICRO {"sageattn": "error: AssertionError: headdim should be in [64, 96, 128]."}
+Hint: If the job is still running, use `hf jobs logs -f OnePunchMonk101010/6b280ce31ba84414f287d31b` to stream new logs until it completes.

@@ -70,8 +70,7 @@ SDPA on main reproduces the availability and per-layer tables above.
 
 ## 6. Open
 
-- All seven original flags without FP8 on main, to match 3.186 s. Needs one bench change and one job.
-- NVFP4 and feature caching from the external review are not measured.
+- 2nd-order solver is not measured.
 
 ## 7. Stage A re-run (2026-12-19)
 
@@ -133,5 +132,20 @@ Ceiling microbenchmarks (one block, 4196 tokens):
 | `offload_text_encoder` | 13.95 s vs 3.19 s, peak 38.23 vs 39.56 GB | 4× slower and no fit on 32 GB, because the DiT is resident during the encode. Removed |
 
 Not done: NVFP4, a 2nd-order solver, `sageattention`/FA3. They need new dependencies or a visual quality check and are not measured.
+
+## 9. NVFP4 and SageAttention probes (2026-12-20)
+
+Hardware: RTX PRO 6000 (96 GB), HF Jobs, one MLP block at 4196 tokens, torchao 0.18.0. Log: `results/micro_fp4_sage_rtxpro6000_log.txt`.
+
+| Probe | Result | Verdict |
+|---|---|---|
+| MLP bf16 | 4.056 ms | reference |
+| MLP NVFP4 (torchao, eager) | 10.932 ms, rel. error 24.6% | slower than bf16 |
+| MLP NVFP4 (torchao, compiled) | 1.629 ms (2.49×) | fast, but the error is 5× the fused FP8 MLP (4.7%) |
+| MLP NVFP4, triton kernel | not run: needs `mslk` | |
+| SDPA flash, head_dim 256 | 1.125 ms | reference |
+| `sageattn`, head_dim 256 | refused: head_dim must be 64, 96 or 128 | cannot run on this model |
+
+NVFP4 is not integrated: a 24.6% per-MLP error would compound over 34 blocks and 12 steps, and it needs `torchao` plus a low-rank correction (SVDQuant style) to be usable. `sageattention` cannot run at head_dim 256, so attention stays on flash.
 
 Raw logs: `results/`.

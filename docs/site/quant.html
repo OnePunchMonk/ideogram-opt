@@ -110,6 +110,17 @@ a{color:var(--blue)}
 </table>
 <p class="read">Microbenchmarks: fused FP8 MLP 2.47 ms vs 4.07 ms bf16 per block. VAE compile saves 0.8%; step caching is not viable (residual changes 31–92% between steps); text-encoder offload is 4× slower and does not fit 32 GB.</p>
 
+<figure><img src="diagrams/stage_speedup.png" alt="Stage A and fused FP8 speedups"><figcaption>Speedup vs the seven-flag reference. Red changes the image; grey is identical.</figcaption></figure>
+
+<h2>NVFP4 and SageAttention probes (2026-12-20)</h2>
+<table>
+  <tr><th>Probe</th><th class="n">Result</th><th>Verdict</th></tr>
+  <tr><td>MLP bf16</td><td class="n">4.056 ms</td><td>reference</td></tr>
+  <tr><td>MLP NVFP4, eager</td><td class="n">10.93 ms, 24.6% error</td><td>slower than bf16</td></tr>
+  <tr><td>MLP NVFP4, compiled</td><td class="n">1.629 ms (2.49×)</td><td class="lossy">error 5× the fused FP8 MLP; not integrated</td></tr>
+  <tr><td><code>sageattn</code>, head_dim 256</td><td class="n">refused</td><td>supports only 64, 96, 128</td></tr>
+</table>
+
 <h2>SDPA kernels at head_dim 256</h2>
 <table>
   <tr><th>Backend</th><th class="n">No mask (ms per layer)</th><th class="n">With mask (ms per layer)</th></tr>
@@ -135,10 +146,10 @@ a{color:var(--blue)}
   <tr><th>Check</th><th>Result</th></tr>
   <tr><td>Defaults, all flags off (short)</td><td>4.689 s, reproduces 4.692 s</td></tr>
   <tr><td>All on including FP8 (short)</td><td>3.202 s, max diff 189. Not comparable with 3.186 s, because FP8 is included.</td></tr>
-  <tr><td>Peak memory, baseline</td><td>46.9 GB on main vs 38.3 GB earlier. Not explained yet.</td></tr>
+  <tr><td>Peak memory, baseline</td><td>46.9 GB on main vs 38.3 GB earlier. Explained: FP8 weights were prepared at load (about 9 GB). Now lazy; baseline peak is 38.2 GB.</td></tr>
   <tr><td>SDPA on main</td><td>Availability and per-layer tables match the table above.</td></tr>
 </table>
-<p class="note">Open: the all-seven-flags run without FP8 on main, to match 3.186 s.</p>
+<p class="note">Resolved in the 2026-12-19 re-run: all seven flags without FP8 give 3.183 s (short) and 3.213 s (medium), matching 3.186 s. Still open: a 2nd-order solver.</p>
 
 <footer>Code and logs: <a href="https://github.com/OnePunchMonk/ideogram-opt">github.com/OnePunchMonk/ideogram-opt</a>. Upstream model code: <a href="https://github.com/ideogram-oss/ideogram4.6">ideogram-oss/ideogram4.6</a> (Apache 2.0). Measured on RTX PRO 6000.</footer>
 </main></body></html>

@@ -83,7 +83,7 @@ page("index.html", "index.html", "Ideogram-4.6-dev: inference optimisation", """
 <ol class="read">
   <li>Make the lossless path faster. Compile and CUDA graphs don't give a lossless speedup yet.</li>
   <li>Decide whether W1 and W4 ship as opt-in or stay default-on.</li>
-  <li>Stage A re-run (2026-12-19): compile 1.076×, CUDA graphs 0.993×, <code>fuse_swiglu</code> 1.007×. Fused FP8 SwiGLU now gives 1.21× (1.42× with compile), lossy. Step caching and VAE compile were ruled out by microbenchmarks.</li>
+  <li>Stage A re-run (2026-12-19): compile 1.076×, CUDA graphs 0.993×, <code>fuse_swiglu</code> 1.007×. Fused FP8 SwiGLU now gives 1.21× (1.42× with compile), lossy. Step caching, VAE compile, NVFP4 and SageAttention were ruled out by probes.</li>
   <li>Peak memory is explained (eager FP8 prep, about 9 GB, now lazy). 38 GB is more than a 32 GB card holds: quantise or offload Qwen3-VL (offloading Qwen3-VL was tried: 4× slower, no fit).</li>
   <li>Test NVFP4 and feature caching, which an external review proposed.</li>
 </ol>
@@ -152,6 +152,17 @@ page("quant.html", "quant.html", "Quantitative results", """
 </table>
 <p class="read">Microbenchmarks: fused FP8 MLP 2.47 ms vs 4.07 ms bf16 per block. VAE compile saves 0.8%; step caching is not viable (residual changes 31–92% between steps); text-encoder offload is 4× slower and does not fit 32 GB.</p>
 
+<figure><img src="diagrams/stage_speedup.png" alt="Stage A and fused FP8 speedups"><figcaption>Speedup vs the seven-flag reference. Red changes the image; grey is identical.</figcaption></figure>
+
+<h2>NVFP4 and SageAttention probes (2026-12-20)</h2>
+<table>
+  <tr><th>Probe</th><th class="n">Result</th><th>Verdict</th></tr>
+  <tr><td>MLP bf16</td><td class="n">4.056 ms</td><td>reference</td></tr>
+  <tr><td>MLP NVFP4, eager</td><td class="n">10.93 ms, 24.6% error</td><td>slower than bf16</td></tr>
+  <tr><td>MLP NVFP4, compiled</td><td class="n">1.629 ms (2.49×)</td><td class="lossy">error 5× the fused FP8 MLP; not integrated</td></tr>
+  <tr><td><code>sageattn</code>, head_dim 256</td><td class="n">refused</td><td>supports only 64, 96, 128</td></tr>
+</table>
+
 <h2>SDPA kernels at head_dim 256</h2>
 <table>
   <tr><th>Backend</th><th class="n">No mask (ms per layer)</th><th class="n">With mask (ms per layer)</th></tr>
@@ -177,10 +188,10 @@ page("quant.html", "quant.html", "Quantitative results", """
   <tr><th>Check</th><th>Result</th></tr>
   <tr><td>Defaults, all flags off (short)</td><td>4.689 s, reproduces 4.692 s</td></tr>
   <tr><td>All on including FP8 (short)</td><td>3.202 s, max diff 189. Not comparable with 3.186 s, because FP8 is included.</td></tr>
-  <tr><td>Peak memory, baseline</td><td>46.9 GB on main vs 38.3 GB earlier. Not explained yet.</td></tr>
+  <tr><td>Peak memory, baseline</td><td>46.9 GB on main vs 38.3 GB earlier. Explained: FP8 weights were prepared at load (about 9 GB). Now lazy; baseline peak is 38.2 GB.</td></tr>
   <tr><td>SDPA on main</td><td>Availability and per-layer tables match the table above.</td></tr>
 </table>
-<p class="note">Open: the all-seven-flags run without FP8 on main, to match 3.186 s.</p>
+<p class="note">Resolved in the 2026-12-19 re-run: all seven flags without FP8 give 3.183 s (short) and 3.213 s (medium), matching 3.186 s. Still open: a 2nd-order solver.</p>
 """)
 
 # ---------- qualitative ----------
@@ -204,6 +215,9 @@ page("qual.html", "qual.html", "Qualitative results", """
 <h2>Detailed prompts: baseline, W1, W4, all on</h2>
 <figure><img src="diagrams/eval_grid_1.png" alt="Detailed prompts, part 1"><figcaption>Shopfront, recipe card, poster, mountain scene.</figcaption></figure>
 <figure><img src="diagrams/eval_grid_2.png" alt="Detailed prompts, part 2"><figcaption>Product label, crowd, menu board, interior.</figcaption></figure>
+
+<h2>Fused FP8: reference vs fp8_fused_mlp vs + compile</h2>
+<figure><img src="diagrams/qualitative_fp8_fused.png" alt="Fused FP8 qualitative grid"><figcaption>Seed 0, RTX PRO 6000, 1024². Composition and the sign text hold; fine texture differs. Single seed, two prompts.</figcaption></figure>
 
 <h2>Where the change lands</h2>
 <figure><img src="diagrams/lossy_crops.png" alt="Worst block crops"><figcaption>Zoomed worst 64 px block for two prompts, with absolute difference. The fox treeline shifts; the shopfront door frame and cornice shift; the sign text does not.</figcaption></figure>
