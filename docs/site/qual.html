@@ -72,6 +72,9 @@ a{color:var(--blue)}
 <h2>Fused FP8: reference vs fp8_fused_mlp vs + compile</h2>
 <figure><img src="diagrams/qualitative_fp8_fused.png" alt="Fused FP8 qualitative grid"><figcaption>Seed 0, RTX PRO 6000, 1024². Composition and the sign text hold; fine texture differs. Single seed, two prompts.</figcaption></figure>
 
+<h2>Fewer steps and AB2 vs 12-step Euler</h2>
+<figure><img src="diagrams/qualitative_solver.png" alt="Solver and step count grid"><figcaption>Seed 0, RTX PRO 6000, 1024². Fewer steps changes the scene; the sign text stays legible.</figcaption></figure>
+
 <h2>Where the change lands</h2>
 <figure><img src="diagrams/lossy_crops.png" alt="Worst block crops"><figcaption>Zoomed worst 64 px block for two prompts, with absolute difference. The fox treeline shifts; the shopfront door frame and cornice shift; the sign text does not.</figcaption></figure>
 

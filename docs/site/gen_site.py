@@ -83,7 +83,7 @@ page("index.html", "index.html", "Ideogram-4.6-dev: inference optimisation", """
 <ol class="read">
   <li>Make the lossless path faster. Compile and CUDA graphs don't give a lossless speedup yet.</li>
   <li>Decide whether W1 and W4 ship as opt-in or stay default-on.</li>
-  <li>Stage A re-run (2026-12-19): compile 1.076×, CUDA graphs 0.993×, <code>fuse_swiglu</code> 1.007×. Fused FP8 SwiGLU now gives 1.21× (1.42× with compile), lossy. Step caching, VAE compile, NVFP4 and SageAttention were ruled out by probes.</li>
+  <li>Stage A re-run (2026-12-19): compile 1.076×, CUDA graphs 0.993×, <code>fuse_swiglu</code> 1.007×. Fused FP8 SwiGLU now gives 1.21× (1.42× with compile), lossy. Step caching, VAE compile, NVFP4, SageAttention and the AB2 solver were ruled out.</li>
   <li>Peak memory is explained (eager FP8 prep, about 9 GB, now lazy). 38 GB is more than a 32 GB card holds: quantise or offload Qwen3-VL (offloading Qwen3-VL was tried: 4× slower, no fit).</li>
   <li>Test NVFP4 and feature caching, which an external review proposed.</li>
 </ol>
@@ -163,6 +163,16 @@ page("quant.html", "quant.html", "Quantitative results", """
   <tr><td><code>sageattn</code>, head_dim 256</td><td class="n">refused</td><td>supports only 64, 96, 128</td></tr>
 </table>
 
+<h2>Fewer steps and a 2nd-order solver (2026-12-20)</h2>
+<table>
+  <tr><th>Steps</th><th class="n">Euler (s)</th><th class="n">Speedup</th><th class="n">Euler PSNR (fox / sign)</th><th class="n">AB2 PSNR (fox / sign)</th></tr>
+  <tr><td>12</td><td class="n">3.13</td><td class="n">1.00×</td><td class="n">reference</td><td class="n">21.8 / 17.8</td></tr>
+  <tr><td>10</td><td class="n">2.64</td><td class="n">1.18×</td><td class="n">20.5 / 19.2</td><td class="n">18.0 / 12.5</td></tr>
+  <tr><td>9</td><td class="n">2.40</td><td class="n">1.31×</td><td class="n">18.1 / 17.7</td><td class="n">15.0 / 12.9</td></tr>
+  <tr><td>8</td><td class="n">2.15</td><td class="n">1.46×</td><td class="n">15.2 / 17.7</td><td class="n">14.3 / 12.3</td></tr>
+</table>
+<p class="read">AB2 is worse than Euler at every step count and was removed. Fewer steps changes the layout, not just texture (at 8 steps the fox faces the other way), so it is a speed option that gives a different sample. Seed 0, RTX PRO 6000, single seed, PSNR vs 12-step Euler.</p>
+
 <h2>SDPA kernels at head_dim 256</h2>
 <table>
   <tr><th>Backend</th><th class="n">No mask (ms per layer)</th><th class="n">With mask (ms per layer)</th></tr>
@@ -191,7 +201,7 @@ page("quant.html", "quant.html", "Quantitative results", """
   <tr><td>Peak memory, baseline</td><td>46.9 GB on main vs 38.3 GB earlier. Explained: FP8 weights were prepared at load (about 9 GB). Now lazy; baseline peak is 38.2 GB.</td></tr>
   <tr><td>SDPA on main</td><td>Availability and per-layer tables match the table above.</td></tr>
 </table>
-<p class="note">Resolved in the 2026-12-19 re-run: all seven flags without FP8 give 3.183 s (short) and 3.213 s (medium), matching 3.186 s. Still open: a 2nd-order solver.</p>
+<p class="note">Resolved in the 2026-12-19 re-run: all seven flags without FP8 give 3.183 s (short) and 3.213 s (medium), matching 3.186 s. Fewer steps and a 2nd-order solver were measured: steps scale linearly, AB2 is worse than Euler.</p>
 """)
 
 # ---------- qualitative ----------
@@ -218,6 +228,9 @@ page("qual.html", "qual.html", "Qualitative results", """
 
 <h2>Fused FP8: reference vs fp8_fused_mlp vs + compile</h2>
 <figure><img src="diagrams/qualitative_fp8_fused.png" alt="Fused FP8 qualitative grid"><figcaption>Seed 0, RTX PRO 6000, 1024². Composition and the sign text hold; fine texture differs. Single seed, two prompts.</figcaption></figure>
+
+<h2>Fewer steps and AB2 vs 12-step Euler</h2>
+<figure><img src="diagrams/qualitative_solver.png" alt="Solver and step count grid"><figcaption>Seed 0, RTX PRO 6000, 1024². Fewer steps changes the scene; the sign text stays legible.</figcaption></figure>
 
 <h2>Where the change lands</h2>
 <figure><img src="diagrams/lossy_crops.png" alt="Worst block crops"><figcaption>Zoomed worst 64 px block for two prompts, with absolute difference. The fox treeline shifts; the shopfront door frame and cornice shift; the sign text does not.</figcaption></figure>

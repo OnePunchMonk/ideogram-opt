@@ -19,6 +19,8 @@ Stage A re-run (2026-12-19, same card): `torch.compile` 1.076×, CUDA graphs 0.9
 
 Fused FP8 SwiGLU (`fp8_fused_mlp`, lossy): 1.208× alone, 1.417× with `compile_transformer` (reference 3.152 s, short prompt, same card). Peak memory rises about 5.8 GB. NVFP4 (24.6% MLP error) and SageAttention (head_dim 256 unsupported) were probed and not integrated.
 
+Fewer steps (`num_steps`): 10 steps 1.18×, 8 steps 1.46×, but the image changes (different layout at 8 steps). A 2nd-order multistep solver was measured worse than Euler and removed.
+
 Full numbers: [docs/RESULTS_QUANT.md](docs/RESULTS_QUANT.md). Images: [docs/RESULTS_QUAL.md](docs/RESULTS_QUAL.md).
 
 ## Documents

@@ -70,7 +70,6 @@ SDPA on main reproduces the availability and per-layer tables above.
 
 ## 6. Open
 
-- 2nd-order solver is not measured.
 
 ## 7. Stage A re-run (2026-12-19)
 
@@ -149,3 +148,25 @@ Hardware: RTX PRO 6000 (96 GB), HF Jobs, one MLP block at 4196 tokens, torchao 0
 NVFP4 is not integrated: a 24.6% per-MLP error would compound over 34 blocks and 12 steps, and it needs `torchao` plus a low-rank correction (SVDQuant style) to be usable. `sageattention` cannot run at head_dim 256, so attention stays on flash.
 
 Raw logs: `results/`.
+
+## 10. Fewer steps and a 2nd-order solver (2026-12-20)
+
+Hardware: RTX PRO 6000 (96 GB), HF Jobs. 1024², bf16, seed 0 (single seed), median of 3. PSNR is against the 12-step Euler image of the same prompt. Log: `results/solver_rtxpro6000_log.txt`. Images: `docs/diagrams/qualitative_solver.png`.
+
+| Steps | Euler time (s) | Speedup | Euler PSNR fox / sign (dB) | AB2 PSNR fox / sign (dB) |
+|---:|---:|---:|---:|---:|
+| 12 | 3.132 / 3.176 | 1.00× | reference | 21.8 / 17.8 |
+| 10 | 2.643 / 2.667 | 1.18× | 20.5 / 19.2 | 18.0 / 12.5 |
+| 9 | 2.399 / 2.414 | 1.31× | 18.1 / 17.7 | 15.0 / 12.9 |
+| 8 | 2.149 / 2.157 | 1.46× | 15.2 / 17.7 | 14.3 / 12.3 |
+
+Findings:
+
+- Time falls linearly with steps (about 0.27 s per step). AB2 costs the same as Euler.
+- AB2 is worse than Euler at every step count (lower PSNR), so the `multistep_solver` flag was removed. The model is distilled for 12-step Euler.
+- Fewer steps changes the image, not just fine texture: at 8 steps the fox faces the other way and the scene changes. Each image looks fine on its own, and the "OPEN LATE" text stays legible, but it is a different sample.
+- PSNR here compares different layouts, so low values mean "different image", not "bad image". No quality metric against a ground truth was computed.
+- Result: `num_steps=10` (1.18×) or 8 (1.46×) is a speed option that gives a different sample, not a drop-in.
+
+Raw logs: `results/`.
+

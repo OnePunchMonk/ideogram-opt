@@ -121,6 +121,16 @@ a{color:var(--blue)}
   <tr><td><code>sageattn</code>, head_dim 256</td><td class="n">refused</td><td>supports only 64, 96, 128</td></tr>
 </table>
 
+<h2>Fewer steps and a 2nd-order solver (2026-12-20)</h2>
+<table>
+  <tr><th>Steps</th><th class="n">Euler (s)</th><th class="n">Speedup</th><th class="n">Euler PSNR (fox / sign)</th><th class="n">AB2 PSNR (fox / sign)</th></tr>
+  <tr><td>12</td><td class="n">3.13</td><td class="n">1.00×</td><td class="n">reference</td><td class="n">21.8 / 17.8</td></tr>
+  <tr><td>10</td><td class="n">2.64</td><td class="n">1.18×</td><td class="n">20.5 / 19.2</td><td class="n">18.0 / 12.5</td></tr>
+  <tr><td>9</td><td class="n">2.40</td><td class="n">1.31×</td><td class="n">18.1 / 17.7</td><td class="n">15.0 / 12.9</td></tr>
+  <tr><td>8</td><td class="n">2.15</td><td class="n">1.46×</td><td class="n">15.2 / 17.7</td><td class="n">14.3 / 12.3</td></tr>
+</table>
+<p class="read">AB2 is worse than Euler at every step count and was removed. Fewer steps changes the layout, not just texture (at 8 steps the fox faces the other way), so it is a speed option that gives a different sample. Seed 0, RTX PRO 6000, single seed, PSNR vs 12-step Euler.</p>
+
 <h2>SDPA kernels at head_dim 256</h2>
 <table>
   <tr><th>Backend</th><th class="n">No mask (ms per layer)</th><th class="n">With mask (ms per layer)</th></tr>
@@ -149,7 +159,7 @@ a{color:var(--blue)}
   <tr><td>Peak memory, baseline</td><td>46.9 GB on main vs 38.3 GB earlier. Explained: FP8 weights were prepared at load (about 9 GB). Now lazy; baseline peak is 38.2 GB.</td></tr>
   <tr><td>SDPA on main</td><td>Availability and per-layer tables match the table above.</td></tr>
 </table>
-<p class="note">Resolved in the 2026-12-19 re-run: all seven flags without FP8 give 3.183 s (short) and 3.213 s (medium), matching 3.186 s. Still open: a 2nd-order solver.</p>
+<p class="note">Resolved in the 2026-12-19 re-run: all seven flags without FP8 give 3.183 s (short) and 3.213 s (medium), matching 3.186 s. Fewer steps and a 2nd-order solver were measured: steps scale linearly, AB2 is worse than Euler.</p>
 
 <footer>Code and logs: <a href="https://github.com/OnePunchMonk/ideogram-opt">github.com/OnePunchMonk/ideogram-opt</a>. Upstream model code: <a href="https://github.com/ideogram-oss/ideogram4.6">ideogram-oss/ideogram4.6</a> (Apache 2.0). Measured on RTX PRO 6000.</footer>
 </main></body></html>
